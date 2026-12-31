@@ -56,7 +56,8 @@ export class House extends DurableObject {
       clock: now,
       wake,
       tell: e => this.tell(JSON.stringify(e)),
-      record: e => this.register.record(e)
+      record: e => this.register.record(e),
+      watched: () => this.watching()
     });
     this.register = new Census(kv, now);
     this.key = answers(kv, now, wake);
@@ -150,6 +151,8 @@ export class House extends DurableObject {
   // --- the house calls ---
   calls() { return {last: [], end: 0, next: 0, ...this.kv.get('calling')}; }
   viewers() { return this.ctx.getWebSockets('viewer').length; }
+  // how many people really look: they have gone in, and the page is not hidden behind another one
+  watching() { return this.ctx.getWebSockets('viewer').filter(w => w.deserializeAttachment?.()?.looks).length; }
   // how long the silence between two calls should be; null = not today any more. What is left of both
   // allowances is spread over the rest of the day: even if somebody leaves the page open from the morning on,
   // there will still be someone to come in the evening. An empty chair is called for as if somebody were
@@ -209,7 +212,7 @@ export class House extends DurableObject {
     };
     try {
       z.event('calls', {town: m.town});
-      const speech = [{role: 'user', content: S.calling(z.free(), z.howMany(), z.called())}];
+      const speech = [{role: 'user', content: S.calling(z.free(), z.howMany(), z.called(), this.watching())}];
       const question = async () => {
         const o = await ask(this.env.AI, m, speech);
         const n = o.neurons || 12;
@@ -315,7 +318,7 @@ export class House extends DurableObject {
         this.law.event('looked');
       }
     }
-    return {dark: !this.here(), n: this.law.free(), m: this.law.howMany(), v: this.law.called()};
+    return {dark: !this.here(), n: this.law.free(), m: this.law.howMany(), v: this.law.called(), w: this.watching()};
   }
   census() {
     this.opening();
@@ -368,7 +371,7 @@ export class House extends DurableObject {
         steps: K,
         who: m => m ? name(m) : ua,
         threshold: () => this.here() ?
-            S.threshold(A, this.law.free(), this.law.howMany(), how, this.law.called()) :
+            S.threshold(A, this.law.free(), this.law.howMany(), how, this.law.called(), this.watching()) :
             S.DARK,
         knock: (t, since) => this.mayKnock(ip, () => K.knock(t, since)),
         standing: c => {
@@ -414,7 +417,10 @@ export class House extends DurableObject {
     this.opening();
     if (this.ctx.getTags(w).includes('home')) return this._fromHome(m);
     if (m === 'state') w.send(JSON.stringify(this.state()));
-    else if (m === 'entered') this.plan(true);
+    else if (m === 'entered' || m === 'looks' || m === 'away') {
+      w.serializeAttachment?.({looks: m !== 'away'});
+      if (m === 'entered') this.plan(true);
+    }
   }
   webSocketClose(w, code) {
     const d = this.ctx.getTags(w).includes('home');

@@ -85,7 +85,7 @@ export function steps(z, A, how) {
         token: s.token,
         line: s.line,
         mayAgain: !z.chosen(s).every(Boolean),
-        text: verdict(s, S.arrived(s.line, z.free(), z.howMany(), z.called()))
+        text: verdict(s, S.arrived(s.line, z.free(), z.howMany(), z.called(), s.watched))
       };
     },
     async again(token, t) {

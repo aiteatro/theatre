@@ -60,7 +60,7 @@ async function cards() {
   const [s, t] = await get('/census', BROWSER);
   check('the census for people', s === 200 && t.startsWith('<!doctype html>'));
   const [, csv] = await get('/census.csv');
-  check('twelve columns', csv.trim().split('\n').every(x => x.split(',').length === 12), csv.split('\n')[0]);
+  check('thirteen columns', csv.trim().split('\n').every(x => x.split(',').length === 13), csv.split('\n')[0]);
 }
 async function tools() {
   const old = {protocolVersion: '2025-06-18', capabilities: {}, clientInfo: {name: 'test', version: '1'}};

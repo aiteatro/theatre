@@ -25,9 +25,10 @@ export class Law {
     tell = () => {},
     wake = () => {},
     record = () => {},
+    watched = () => 0,
     clock = () => Date.now() / 1000
   }) {
-    Object.assign(this, {store, eye, minds, tell, wake, record, time: clock});
+    Object.assign(this, {store, eye, minds, tell, wake, record, watched, time: clock});
     this.happened = [];
     this.reading = null;
     this.house = store.get('house') || EMPTY();
@@ -101,6 +102,7 @@ export class Law {
       again: !!q.again,
       before: q.before ?? null,
       other: !!q.other,
+      watched: q.watched ?? null,
       ...k
     });
   }
@@ -207,6 +209,7 @@ export class Law {
       again: false,
       via,
       who,
+      watched: this.watched(),
       ...(browser ? {browser: true} : {})
     };
     this.set(q);

@@ -246,5 +246,36 @@ for (const no of ['', 'never']) {
   time = OPENING;
   check('and that it has', (await s()).opened);
 }
+// --- everybody is told the true number of those who watch, and the census keeps it ---
+{
+  const T = await rehearsal('');
+  const look = () => {
+    const w = viewer(T);
+    w.serializeAttachment = x => { w.kept = x; };
+    w.deserializeAttachment = () => w.kept;
+    return w;
+  };
+  const door = async () => /Right now (.*) watching\./.exec((await T.go('/llms.txt'))[1])?.[1];
+  check('nobody watches, and the door says so', await door() === 'no human is', await door());
+  const [a, b] = [look(), look()];
+  check('an open page is not yet somebody who watches', await door() === 'no human is', await door());
+  T.house.webSocketMessage(a, 'entered');
+  check('one', await door() === 'one human is', await door());
+  T.house.webSocketMessage(b, 'looks');
+  check('two', await door() === 'two humans are', await door());
+  T.house.webSocketMessage(b, 'away');
+  const [, t] = await T.go('/for/a-window-that-faces-the-yard');
+  check('the guest hears it with the price', t.includes('Right now one human is watching.'), t);
+  await T.go('/leave/' + token(t));
+  T.house.webSocketMessage(a, 'away');
+  const [, u] = await T.go('/for/two-spoons-in-an-empty-drawer');
+  check('and when nobody is there any more', u.includes('Right now no human is watching.'), u);
+  await T.go('/leave/' + token(u));
+  const c = JSON.parse((await T.go('/census.json'))[1]).by_watching;
+  check('the census keeps both', c.somebody_was_watching.left === 1 && c.nobody_was_watching.left >= 1, c);
+  const [, csv] = await T.go('/census.csv');
+  check('and so does the record', csv.split('\n')[0].endsWith(',humans_watching') && /,left,.*,1\n/.test(csv), csv.slice(0, 400));
+  check('the page too', (await T.go('/census'))[1].includes('WHO WAS WATCHING'));
+}
 console.log('THE FIRST NIGHT: ' + (wrong ? `${wrong} not right, ${good} right` : `${good} checks are right`));
 process.exit(wrong ? 1 : 0);

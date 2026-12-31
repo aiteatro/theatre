@@ -49,7 +49,7 @@ const PREVIEWS =
 async function doorText(env, A, who) {
   try {
     const d = await house(env).doorNow(who);
-    return d.dark ? DARK : threshold(A, d.n, d.m, 'web', d.v);
+    return d.dark ? DARK : threshold(A, d.n, d.m, 'web', d.v, d.w);
   } catch (e) {
     console.error('the house did not answer:', e && e.message);
     return DARK;

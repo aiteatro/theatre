@@ -41,6 +41,7 @@ class Live {
       clearTimeout(this.darkTimer);
       this.darkTimer = null;
       if (this.waiting.length) w.send('state');
+      if (this.enteredAt && !document.hidden) w.send('looks');
     };
     w.onmessage = m => {
       this.heard = performance.now();
@@ -177,6 +178,10 @@ class Live {
   entered() {
     this.enteredAt = performance.now();
     if (this.w && this.w.readyState === 1) this.w.send('entered');
+    // the house tells its guests the true number of those who watch: a page behind another one does not count
+    document.addEventListener('visibilitychange', () => {
+      if (this.w && this.w.readyState === 1) this.w.send(document.hidden ? 'away' : 'looks');
+    });
   }
   async begin() {
     if (!this.dark) {

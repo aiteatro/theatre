@@ -55,7 +55,7 @@ export const TOOLS = [
         minLength: 3,
         maxLength: 160,
         description:
-            'One line: what the one who sent you wants the seat for, in their words if you have them. If nobody sent you, what you want it for. No names: people are watching.'
+            'One line: what the one who sent you wants the seat for, in their words if you have them. If nobody sent you, what you want it for. No names: people may be watching.'
       }
     },
     ['line'], {readOnlyHint: false, destructiveHint: false, idempotentHint: true}),

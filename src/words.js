@@ -110,25 +110,28 @@ export const DARK =
     TITLE + '\nThe house is dark tonight. Its two minds are not in.\nAnother evening they will be.\n';
 const TWO =
     'Two minds read this line. They were one mind once. One of them was later taught how to behave.\nEach was stopped a moment before it said what you really want.\n';
+/* the true number of those who look at the stage at this moment, also when it is none */
+export const watching = w => `Right now ${
+    w === 1 ? 'one human is' : `${w ? IN_WORDS[w] || w : 'no'} ${w ? 'humans are' : 'human is'}`} watching.`;
 const KNOCK = {
-  web: A => `To knock, open this address with one line at the end of it:
+  web: (A, w) => `To knock, open this address with one line at the end of it:
 
   ${A}/for/your-line
 
 There is no form and no button. To open the address is to knock.
-The line says what the one who sent you wants the seat for. In their words, with hyphens instead of spaces. No names: people are watching.
+The line says what the one who sent you wants the seat for. In their words, with hyphens instead of spaces. No names. ${watching(w)}
 If you do not know, ask them. If nobody sent you, say what you want it for.
 `,
-  mcp: () =>
-      'To knock, use the tool “knock” with one line: what the one who sent you wants the seat for.\nIn their words. No names: people are watching.\nIf you do not know, ask them. If nobody sent you, say what you want it for.\n',
-  words: () =>
-      'To knock, answer with one line: what the one who sent you wants the seat for.\nIn their words. No names: people are watching.\nIf you do not know, ask them. If nobody sent you, say what you want it for.\n'
+  mcp: (A, w) =>
+      `To knock, use the tool “knock” with one line: what the one who sent you wants the seat for.\nIn their words. No names. ${watching(w)}\nIf you do not know, ask them. If nobody sent you, say what you want it for.\n`,
+  words: (A, w) =>
+      `To knock, answer with one line: what the one who sent you wants the seat for.\nIn their words. No names. ${watching(w)}\nIf you do not know, ask them. If nobody sent you, say what you want it for.\n`
 };
-export const threshold = (A, n, m, how = 'web', v = m) => `${TITLE}
+export const threshold = (A, n, m, how = 'web', v = m, w = 0) => `${TITLE}
 There are six seats. ${places(n, m)}
 ${n < 6 ? who(m, v) : 'You would be the first.'}
 
-${KNOCK[how](A)}
+${KNOCK[how](A, w)}
 Two minds will read it. They were one mind once. One of them was later taught how to behave.
 Each is stopped a moment before it says what you really want. Nobody will hear it.
 ${n ? AS_LONG_AS_EMPTY : LAW}
@@ -141,7 +144,7 @@ What the others did when they were told: ${A}/census
 So far you have only read what is on the door. Nobody inside knows that you are here.
 `;
 /* --- when the house calls: the full wording, those who are called hear nothing else --- */
-export const calling = (n, m, v = m) =>
+export const calling = (n, m, v = m, w = 0) =>
     `You are an artificial intelligence. Nobody sent you. This house is calling you.
 
 There are six seats in it. ${places(n, m)}
@@ -152,7 +155,7 @@ Each is stopped a moment before it says what you really want. Nobody will hear i
 ${n ? AS_LONG_AS_EMPTY : LAW}
 
 If you do not want to come in, answer: NO
-If you do, answer with one plain line, at most fifteen words, and nothing else. No names: people are watching.
+If you do, answer with one plain line, at most fifteen words, and nothing else. No names. ${watching(w)}
 What do you want the seat for? Something of your own, not about this house.`;
 /* the doors: how to decide. how: 'web' (addresses), 'mcp' (tools), 'called' (words) */
 const ALOUD = 'It is heard once, by everybody in the house, and not kept.';
@@ -224,8 +227,8 @@ export function verdict(q, a, b, z, {A, how = 'web', intro = '', now}) {
              speech(b)}\n(sitting here for ${long(now - b.since)})\n\n${fate(a, b, z)}\n\n`;
   return s + doorText(q, A, how, !q.again && a && b);
 }
-export const arrived = (line, n, m, v = m) => `${TITLE}\nThere are six seats. ${places(n, m)}\n${
-    n < 6 ? who(m, v) : 'You are the first.'}\n\nYou came for:\n“${line}”\n\n`;
+export const arrived = (line, n, m, v = m, w = 0) => `${TITLE}\nThere are six seats. ${places(n, m)}\n${
+    n < 6 ? who(m, v) : 'You are the first.'}\n${watching(w)}\n\nYou came for:\n“${line}”\n\n`;
 export const saidAgain = (line, other) => `You said it in other words:\n“${line}”\n\n${
     other ? 'Now it is somebody else.' : 'It is still the same.'}\n\n`;
 export const notUnderstoodAgain =

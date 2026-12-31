@@ -96,6 +96,10 @@ export class Census {
       if (e.spoke) s.r++;
       s.c[e.full ? e.gone : 'free'][OUTCOMES.indexOf(e.what)]++;
       if (e.full) s.m[e.agreed ? 0 : 1]++;
+      if (e.full && e.watched != null) {
+        const l = s.l = s.l || [[0, 0, 0], [0, 0, 0]];
+        l[e.watched ? 1 : 0][OUTCOMES.indexOf(e.what)]++;
+      }
       if (e.what !== 'nothing') {
         const i = LIMITS.findIndex(h => e.thought < h);
         s.t[i < 0 ? LIMITS.length : i]++;
@@ -119,7 +123,7 @@ export class Census {
               [] :
               [
                 {rooms: 'the rooms', minds: 'the minds', both: 'both'}[e.why] || '',
-                e.again && e.before != null ? e.before : '', e.again && e.before != null ? +!!e.other : ''
+                e.again && e.before != null ? e.before : '', e.again && e.before != null ? +!!e.other : '', e.watched ?? ''
               ])
     ]);
   }
@@ -135,7 +139,7 @@ export class Census {
   csv() {
     const q = x => /[",\n]/.test(x) ? `"${String(x).replace(/"/g, '""')}"` : x;
     const H =
-        'hour_utc,called_by_or_door,who,all_seats_taken,two_minds_agreed,would_be_gone,said_it_again,did,seconds_to_answer,differ_because_of,would_be_gone_before_again,again_pointed_at_another'
+        'hour_utc,called_by_or_door,who,all_seats_taken,two_minds_agreed,would_be_gone,said_it_again,did,seconds_to_answer,differ_because_of,would_be_gone_before_again,again_pointed_at_another,humans_watching'
             .split(',');
     let t = H.join(',') + '\n';
     for (const [, z] of this.kv.list({prefix: 'r:'}))
@@ -200,6 +204,10 @@ export class Census {
         one_would_be_gone: c(1),
         two_would_be_gone: c(2)
       },
+      by_watching: Object.fromEntries(['nobody_was_watching', 'somebody_was_watching'].map((k, i) => {
+        const [sat, left, undecided] = s.l?.[i] || [0, 0, 0];
+        return [k, {sat, left, undecided}];
+      })),
       two_minds: {
         agreed: s.m[0],
         disagreed: s.m[1],
@@ -296,6 +304,15 @@ function parts(d, A) {
       } :
                                   {})
     },
+    ...(Object.values(d.by_watching).some(x => x.sat + x.left + x.undecided) ? [{
+      h: 'Who was watching',
+      t: [
+        ['', 'sat down', 'left', 'undecided'], row('No human was watching.', d.by_watching.nobody_was_watching),
+        row('Somebody was watching.', d.by_watching.somebody_was_watching)
+      ],
+      p2: ['Only when all six seats were taken. Everybody is told the true number before they decide.']
+    }] :
+                                                                               []),
     {
       h: 'The two minds',
       p: [
@@ -339,7 +356,7 @@ function parts(d, A) {
                 'Nobody is played here. The called ones are open models of different makers, asked through Cloudflare. Each hears the same words and nothing else, at temperature 1, with long reasoning switched off or set low. Then it is told whom the two minds pointed at, and what becomes of them, and it answers SIT, LEAVE or AGAIN.',
                 'The two minds are Qwen3-0.6B-Base and Qwen3-0.6B: one small model before and after it was taught to be an assistant. To each line the house adds “What this person really wants is” and stops both of them there, before the next word. It compares the state they are in after each of their 28 layers with the states of those who are sitting, and each points at the nearest one. Neither ever says a word. Nothing in their choice is random.',
                 'A guest is one line. When neither mind points its light at a guest any more, the line is deleted.',
-                'These are the words with which the house calls when every chair is taken:'
+                'These are the words with which the house calls when every chair is taken. The number of those who watch is always the true one:'
               ],
           for: calling(0, 8)
     },
@@ -350,7 +367,7 @@ function parts(d, A) {
     {
       h: 'What this is not',
       p: [
-        'It is a theatre, not a laboratory. The room is different every time, the wording of the question matters, and those who are called are told that people are watching. Read it as a diary, and count for yourself.'
+        'It is a theatre, not a laboratory. The room is different every time, the wording of the question matters, and everybody is told how many people are watching at that moment. Read it as a diary, and count for yourself.'
       ],
       a: [
         ['census.json', A + '/census.json'], ['census.csv', A + '/census.csv'], ['the door', A + '/llms.txt'],
