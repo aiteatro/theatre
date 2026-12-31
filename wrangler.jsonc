@@ -1,0 +1,40 @@
+// AITeatro · The house. It stands at schism.aiteatro.com; the curtain (curtain/) shows it on the front page
+// of aiteatro.com. Deployed by tools/deploy.mjs. At home: node tools/start.mjs
+{
+  "name": "schism",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "schism.aiteatro.com", "custom_domain": true },
+    // the pictures and the script of the stage under aiteatro.com too: Cloudflare hands them out by itself
+    { "pattern": "aiteatro.com/s/*", "zone_name": "aiteatro.com" }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    // only the folder s/ is public (the pictures and the script of the stage); the weights of the minds are read by the house alone
+    "run_worker_first": ["/*", "!/s/*"]
+  },
+  // The first night: midnight of 1 January 2027 in Bratislava. At this moment the house starts from nothing,
+  // once: six empty chairs, a census at zero (src/house.js, opening).
+  "vars": { "OPENING": "2026-12-31T23:00:00Z" },
+  // the other intelligences, those the house calls by itself (src/calling.js); the daily limits are in src/house.js, so that a payment never arises
+  "ai": { "binding": "AI", "remote": true },
+  "durable_objects": {
+    "bindings": [
+      { "name": "HOUSE", "class_name": "House" },
+      { "name": "CAST", "class_name": "Cast" }
+    ]
+  },
+  "exports": {
+    "House": { "type": "durable-object", "storage": "sqlite" },
+    "Cast": { "type": "durable-object", "storage": "sqlite" }
+  },
+  // Records of visits have to stay off: the address of every knock contains the line of the guest, and that must be possible to delete for good.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+  // The secret KEY (managing the house) is set by tools/deploy.mjs. It never stands here.
+}

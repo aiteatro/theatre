@@ -1,0 +1,17 @@
+// AITeatro · The curtain: a small program in front of aiteatro.com that shows this play on the front page
+// at a set moment. Raised and taken down by tools/curtain.mjs. While it is not deployed, aiteatro.com is
+// entirely unchanged. After every deployment switch “fail open” on for both routes again: wrangler resets it.
+{
+  "name": "aiteatro-curtain",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "aiteatro.com/*", "zone_name": "aiteatro.com" },
+    { "pattern": "www.aiteatro.com/*", "zone_name": "aiteatro.com" }
+  ],
+  "services": [{ "binding": "SCHISM", "service": "schism" }],
+  "vars": { "WHEN": "never" },
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}

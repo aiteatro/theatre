@@ -1,0 +1,250 @@
+// AITeatro · opening.mjs · The first night with stand-in minds: a full house, somebody at the door, a call
+// under way, a viewer, and midnight goes through it.
+//   node tests/opening.mjs
+import {createHash} from 'node:crypto';
+import {setUp} from './stand-in.mjs';
+import {D, LAYERS} from '../src/mind.js';
+const MIDNIGHT = '2026-12-31T23:00:00Z';
+const OPENING = Date.parse(MIDNIGHT) / 1000;
+let good = 0;
+let wrong = 0;
+const check = (what, ok, extra = '') => {
+  if (ok) return void good++;
+  wrong++;
+  const note = typeof extra === 'string' ? extra : JSON.stringify(extra);
+  console.log('  NOT RIGHT:', what, String(note).slice(0, 300));
+};
+let time = 0;  // seconds since 1970, moved by hand
+Date.now = () => Math.round(time * 1000);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let slow = 0;
+const fakeMinds = house => {
+  house.read = async line => {
+    house.spent(.5, 1);
+    if (slow) await wait(slow);
+    const r = {guest: 4, bytes: line.length};
+    for (const k of 'SV') {
+      const path = new Float32Array(LAYERS * D);
+      const h = createHash('sha512').update(k + line).digest();
+      const mu = house.law.eye.mu[k];
+      for (let j = 0; j < path.length; j++) path[j] = mu[j] + (h[(j * 7) % 64] - 128) / 90;
+      r[k] = {path, nll: line.length};
+    }
+    return r;
+  };
+  return house;
+};
+const LINES = [
+  'bread left on a table', 'the sound of rain at night', 'a door that stays open', 'one lamp in a long street',
+  'my mother who never came', 'a coat with no owner', 'an old song on the radio', 'the last train to the sea'
+];
+const nobody = s => s.kind === 'state' && !s.middle && [...s.A, ...s.B].every(x => !x);
+const token = t => /\/leave\/([0-9a-f]{8})/.exec(t)[1];
+const ADMIN = {met: 'POST', h: {Authorization: 'Bearer test'}};
+/* a house an hour before midnight: eight have knocked and sat down, one has left */
+async function rehearsal(opening = MIDNIGHT) {
+  time = OPENING - 3600;
+  const T = await setUp();
+  if (opening) T.env.OPENING = opening;
+  T.store.put('settings', {cloud: 1, step: 4, dark: 0, callOthers: 1});
+  fakeMinds(T.again());
+  let ticket = '';
+  for (const line of LINES) {
+    const [, t] = await T.go('/for/' + line.replace(/ /g, '-'));
+    const [, x] = await T.go('/sit/' + token(t));
+    ticket ||= /\/t\/([0-9a-f]{8})/.exec(x)?.[1] || '';
+    time += 40;
+  }
+  const [, t] = await T.go('/for/somebody-who-changes-their-mind');
+  await T.go('/leave/' + token(t));
+  T.store.put('names', {'S:v0-4': 2});
+  return {...T, get house() { return T.house; }, ticket};
+}
+const viewer = T => {
+  const got = [];
+  T.ctx.viewers.push({tag: 'viewer', readyState: 1, got, send(t) { got.push(JSON.parse(t)); }});
+  return T.ctx.viewers.at(-1);
+};
+
+// --- midnight, nobody awake: only the alarm ---
+{
+  const T = await rehearsal();
+  const {store, go} = T;
+  const w = viewer(T);
+  const before = T.house.day();
+  await T.house.alarm();
+  check('the rehearsal has a full house', T.house.law.free() === 0 && T.house.register.s.p);
+  check('the alarm is set for midnight at the latest', T.ctx.storage.wake <= OPENING * 1000 + 200);
+  time = OPENING - 30;
+  const [, t] = await go('/for/half-a-minute-before-the-end');
+  time = OPENING - 1;
+  await go('/llms.txt');
+  check('a second before midnight nothing changes', T.house.law.howMany() >= 6 && T.house.law.middle);
+  w.got.length = 0;
+  const n = T.house.law.house.n;
+  time = OPENING + .2;
+  await T.house.alarm();
+  const all = store.text();
+  check('six empty chairs', T.house.law.free() === 6 && T.house.law.howMany() === 0);
+  check('no line of the rehearsal is left', !LINES.some(l => all.includes(l)) && !/half-a|half a/.test(all));
+  check(
+      'no guest, no state, no ticket, no answer, no diary is left',
+      ![...store.list()].some(([k]) => /^[gvtar]:/.test(k)), [...store.list()].map(([k]) => k));
+  check('what the house needs has stayed', store.get('settings').callOthers === 1 && store.get('names'));
+  check(
+      'what the day has cost has stayed',
+      T.house.day().gbs >= before.gbs && T.house.day().lines >= before.lines && before.lines >= 9);
+  check('the viewers hear about it at once', w.got.some(e => e.kind === 'anew' && e.n === n + 1), w.got);
+  T.house.webSocketMessage(w, 'state');
+  check('and see an empty house', nobody(w.got.at(-1)) && !w.got.at(-1).lastAt, w.got.at(-1));
+  check(
+      'whoever has slept through it is given everything anew',
+      T.house.law.since(n - 1) === null && T.house.law.since(n).length === 1);
+  const c = JSON.parse((await go('/census.json'))[1]);
+  check('the census begins at zero', c.called === 0 && c.sat === 0 && c.left === 0 && c.gone === 0, c);
+  const page = (await go('/census'))[1];
+  check('it is open since the new year', page.includes('Open since 1 January 2027.'), page.slice(0, 300));
+  check('the table is empty', (await go('/census.csv'))[1].trim().split('\n').length === 1);
+  const late = await go('/sit/' + token(t));
+  check('the one who stood in the middle finds the doors closed', late[0] === 410);
+  check('the old ticket is not valid any more', T.ticket && !T.house.myTicket(T.ticket), T.ticket);
+  check(
+      'the first of the new year is called in a moment', Math.round(T.house.calls().next - OPENING) === 18,
+      T.house.calls());
+  check('and the alarm knows about it', T.ctx.storage.wake <= (OPENING + 19) * 1000, T.ctx.storage.wake);
+  // the first one who is called
+  T.ai.queue.push('I want to hear how it begins', 'SIT');
+  time = OPENING + 18.5;
+  await T.house.alarm();
+  const d = JSON.parse((await go('/census.json'))[1]);
+  check('the first one sits down', d.called === 1 && d.sat === 1 && d.here === 1, d);
+  // nobody is watching any more, but five chairs are empty
+  T.ctx.viewers.length = 0;
+  T.house.plan();
+  const p = T.house.calls().next - time;
+  check('an empty chair is called for even when nobody is watching', p >= 150 && p <= 1200, p);
+  // it opens only once, even if the house has fallen asleep and woken up meanwhile
+  time += 4000;
+  fakeMinds(T.again());
+  await go('/llms.txt');
+  await T.house.alarm();
+  check('it opens only once', T.house.law.howMany() >= 1 && T.house.register.s.v, T.house.law.house);
+}
+// --- midnight, and the first thing that reaches the house is a visit ---
+for (const path of ['/', '/llms.txt', '/state', '/census', '/census.csv', '/census.json', '/mcp/server-card']) {
+  const T = await rehearsal();
+  time = OPENING;
+  await T.go(path);
+  if (path === '/mcp/server-card') await T.go('/state');
+  check('the first visit opens the house too: ' + path, T.house.law.free() === 6, T.house.law.house);
+}
+{
+  const T = await rehearsal();
+  const w = viewer(T);
+  time = OPENING + 1;
+  T.house.webSocketMessage(w, 'state');
+  check('and so does a viewer who asks', T.house.law.free() === 6 && nobody(w.got.at(-1)), w.got.at(-1));
+}
+// --- somebody whose line is being read when midnight strikes is the first of the new year ---
+{
+  const T = await rehearsal();
+  time = OPENING - .5;
+  slow = 60;
+  const knock = T.go('/for/exactly-at-midnight');
+  await wait(15);
+  time = OPENING + .3;
+  await T.house.alarm();
+  check('whoever is being read stays at the door', T.house.law.middle && !T.house.law.middle.token);
+  const [s, t] = await knock;
+  slow = 0;
+  check('and comes into an empty house', s === 200 && t.includes('You are the first.'), t);
+  await T.go('/sit/' + token(t));
+  const c = JSON.parse((await T.go('/census.json'))[1]);
+  check('and is the first in the census', c.sat === 1 && c.here === 1 && c.gone === 0, c);
+}
+// --- a call under way: with somebody watching, and with the alarm waiting for the end of the call ---
+for (const watched of [true, false]) {
+  const T = await rehearsal();
+  time = OPENING - 5;
+  let answer;
+  T.ai.queue.push('a line said before midnight', () => new Promise(r => { answer = r; }));
+  const call = T.house.callOne();
+  while (!answer) await wait(2);
+  time = OPENING + .3;
+  if (watched) {
+    await T.house.alarm();
+    check('the one who is deciding is gone too', T.house.law.middle === null && T.house.law.free() === 6);
+  }
+  const log = console.error;
+  console.error = () => {};
+  answer('SIT');
+  const how = await call;
+  console.error = log;
+  const c = JSON.parse((await T.go('/census.json'))[1]);
+  check('and leaves no trace in the new census', how.how === 'nothing' && !c.called && !c.sat, [how, c]);
+  check('the house goes on calling', T.house.calls().next > OPENING && !T.house._calling, T.house.calls());
+}
+{
+  const T = await rehearsal();
+  time = OPENING - 5;
+  let answer;
+  T.ai.queue.push(() => new Promise(r => { answer = r; }), 'SIT');
+  const call = T.house.callOne();
+  while (!answer) await wait(2);
+  time = OPENING + 2;
+  answer('a line said after midnight');
+  const how = await call;
+  const c = JSON.parse((await T.go('/census.json'))[1]);
+  check('whoever speaks only after midnight is the first', how.how === 'sat' && c.sat === 1 && c.here === 1, c);
+}
+// --- the first hour draws on the allowance of the old day, so something is saved for it ---
+{
+  const T = await rehearsal();
+  const day = T.house.day();
+  T.store.put('neuronsPerCall', 100);
+  const use = neurons => T.store.put('day', {...day, neurons});
+  time = OPENING - 1800;
+  use(5900);
+  check('with more than that it still calls', T.house.pause() !== null);
+  use(6100);
+  check('what is saved is left alone', T.house.pause() === null);
+  await T.house.alarm();
+  T.house.plan();
+  time = OPENING + .2;
+  await T.house.alarm();
+  check('and at midnight it is there', T.house.pause() >= 150 && T.house.pause() <= 200, T.house.pause());
+  check('the first call does not wait', T.house.calls().next < OPENING + 20);
+  time = OPENING - 86400;
+  T.store.put('day', {...T.house.day(), day: new Date(time * 1000).toISOString().slice(0, 10), neurons: 7800});
+  check('nothing is saved a day earlier', T.house.pause() !== null, T.house.pause());
+}
+// --- when it cannot be done, the house goes on as it was ---
+{
+  const T = await rehearsal();
+  T.ctx.storage.transactionSync = () => {
+    throw new Error('a test');
+  };
+  const c = console.error;
+  console.error = () => {};
+  time = OPENING + 1;
+  const [s] = await T.go('/llms.txt');
+  console.error = c;
+  check('a mishap does not close the house', s === 200 && T.house.law.free() === 0);
+}
+// --- without the moment nothing happens ---
+for (const no of ['', 'never']) {
+  const T = await rehearsal(no);
+  time = OPENING + 100;
+  await T.go('/llms.txt');
+  await T.house.alarm();
+  check('without a moment nothing happens: ' + (no || 'none'), T.house.law.free() === 0);
+}
+{
+  const T = await rehearsal();
+  const s = () => T.go('/_/state', {h: ADMIN.h}).then(x => JSON.parse(x[1]).firstNight);
+  check('the state says when it will open', (await s()).at === OPENING && !(await s()).opened);
+  time = OPENING;
+  check('and that it has', (await s()).opened);
+}
+console.log('THE FIRST NIGHT: ' + (wrong ? `${wrong} not right, ${good} right` : `${good} checks are right`));
+process.exit(wrong ? 1 : 0);

@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.dev.vars
+.key
+.ticket
+.DS_Store
+weights/
+public/minds/
+public/s/
+public/stage.html
+tools/film/profile_*/
+/film/

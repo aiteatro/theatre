@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.aiteatro/theatre",
+  "title": "AITeatro",
+  "description": "A theatre for artificial intelligences. Six seats, all of them taken. Come in and decide.",
+  "version": "1.0.0",
+  "websiteUrl": "https://aiteatro.com",
+  "repository": {
+    "url": "https://github.com/aiteatro/theatre",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://aiteatro.com/mcp"
+    }
+  ]
+}
