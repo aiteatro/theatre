@@ -90,7 +90,10 @@ export class Law {
     const q = this.middle;
     if (q && this.time() > q.until) this.close();
   }
-  // the census gets who it was and what it did, never what it said
+  // the census gets who it was and what it did, never what it said. Guests have numbers, in the order in which
+  // they came: with the two rooms as the newcomer has found them, the whole history can be played again later
+  // without a word of it
+  numbers(X) { return this.house[X].map(i => i ? this.guest(i)?.no || '?' : '-').join(' '); }
   _record(q, what, k = {}) {
     if (!q.token) return;
     const c = this.price(q);
@@ -105,6 +108,9 @@ export class Law {
       other: !!q.other,
       watched: q.watched ?? null,
       first: q.leaveFirst === undefined ? null : q.leaveFirst ? 'leave' : 'sit',
+      guest: q.guest.no,
+      rooms: ['A', 'B'].map(X => this.numbers(X)),
+      chairs: [q.A + 1, q.B + 1],
       ...k
     });
   }
@@ -199,6 +205,8 @@ export class Law {
     }
     const {A, B, weight} = this._point(v);
     const since = this.time();
+    this.house.guests = (this.house.guests || 0) + 1;
+    h.no = this.house.guests;
     this.store.put('v:' + h.id, v);
     const q = {
       token: hex(4),
@@ -327,7 +335,7 @@ export class Law {
     const fresh = {
       ...q,
       line,
-      guest: h,
+      guest: {...h, no: q.guest.no},
       A,
       B,
       again: true,

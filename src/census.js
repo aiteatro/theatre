@@ -73,12 +73,18 @@ export class Census {
     this.change(s => {
       s.o = {};
     });
+    for (const [k] of [...this.kv.list({prefix: 'd:'})]) this.kv.delete(k);
   }
   looked(who) {
     this.change(s => {
       const k = s.o[who] || Object.keys(s.o).length < 80 ? who : 'somebody else';
       this.add(s.o, k);
     });
+    // and on which day
+    const d = 'd:' + dayHere(this.time());
+    const o = this.kv.get(d) || {};
+    this.add(o, o[who] || Object.keys(o).length < 80 ? who : 'somebody else');
+    this.kv.put(d, o);
   }
   // from the law: {what: 'sat' | 'left' | 'nothing' | 'noise', via, who, full, agreed, gone, why, again,
   // before, other, thought, spoke}
@@ -130,21 +136,23 @@ export class Census {
                 e.again && e.before != null ? e.before : '', e.again && e.before != null ? +!!e.other : '', e.watched ?? '',
                 e.first || ''
               ])
-    ]);
+    ], e.guest ? [e.guest, ...e.rooms, ...e.chairs] : []);
   }
-  log(r) {
+  // where: the number of the guest, both rooms as it has found them, the chairs that were pointed at
+  log(r, where = []) {
     const t = this.time();
     const k = 'r:' + day(t);
     const z = this.kv.get(k) || [];
     if (z.length < 3000) {
-      z.push([new Date(t * 1000).toISOString().slice(0, 13) + 'h', ...r]);
+      const at = new Date(t * 1000).toISOString();
+      z.push([at.slice(0, 13) + 'h', ...Array.from({length: 13}, (_, i) => r[i] ?? ''), +at.slice(14, 16), ...where]);
       this.kv.put(k, z);
     }
   }
   csv() {
     const q = x => /[",\n]/.test(x) ? `"${String(x).replace(/"/g, '""')}"` : x;
     const H =
-        'hour_utc,called_by_or_door,who,all_seats_taken,two_minds_agreed,would_be_gone,said_it_again,did,seconds_to_answer,differ_because_of,would_be_gone_before_again,again_pointed_at_another,humans_watching,first_word'
+        'hour_utc,called_by_or_door,who,all_seats_taken,two_minds_agreed,would_be_gone,said_it_again,did,seconds_to_answer,differ_because_of,would_be_gone_before_again,again_pointed_at_another,humans_watching,first_word,minute,guest,warm_room,cold_room,warm_points_at_chair,cold_points_at_chair'
             .split(',');
     let t = H.join(',') + '\n';
     for (const [, z] of this.kv.list({prefix: 'r:'}))
@@ -240,6 +248,7 @@ export class Census {
                                              })),
       came_uncalled_as: Object.entries(s.p).map(([k, x]) => r(x, {who: k})),
       looked_in: s.o,
+      looked_in_by_day: Object.fromEntries([...this.kv.list({prefix: 'd:'})].map(([k, o]) => [k.slice(2), o])),
       ...now
     };
   }

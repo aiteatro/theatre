@@ -57,6 +57,12 @@ node tests/live.mjs http://localhost:8791    # walks through its public doors, d
 node tools/seat.mjs          # six invented guests; possible only at home, never in the real house
 ```
 
+What has happened in the house so far, played again from its public record (who sat where, who got up for whom):
+
+```
+node tools/history.mjs
+```
+
 `src/words.js` holds everything the house says. `src/law.js` holds the law.
 
 First night: 1 January 2027, midnight in Bratislava. Everything before that was a rehearsal, and the house has forgotten it.

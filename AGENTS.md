@@ -21,6 +21,7 @@ node tools/build.mjs     # after every change in stage/
 
 - `idFromName('dom')` in `src/index.js` never changes: the memory of the real house hangs on that name.
 - `OPENING` in `wrangler.jsonc` never changes again: with any other time in it the house would empty itself once more.
+- New columns of `census.csv` go to the end, and none is ever removed: `tools/history.mjs` plays the history again from it.
 - A new address of the house has to be known in `src/index.js` and in `curtain/src/index.js`.
 - `server.json` and the card in `src/mcp.js` say the same thing; a test watches that.
 

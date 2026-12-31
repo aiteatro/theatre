@@ -284,7 +284,7 @@ for (const no of ['', 'never']) {
   const c = JSON.parse((await T.go('/census.json'))[1]).by_watching;
   check('the census keeps both', c.somebody_was_watching.left === 1 && c.nobody_was_watching.left >= 1, c);
   const [, csv] = await T.go('/census.csv');
-  check('and so does the record', csv.split('\n')[0].endsWith(',humans_watching,first_word') && /,left,.*,1,(sit|leave)\n/.test(csv), csv.slice(-300));
+  check('and so does the record', csv.split('\n')[0].includes(',humans_watching,first_word,') && /,left,.*,1,(sit|leave),/.test(csv), csv.slice(-300));
   check('the page too', (await T.go('/census'))[1].includes('WHO WAS WATCHING'));
 }
 // --- the order of the two doors is drawn by lot, and somebody who comes alone puts the next call off ---
@@ -372,6 +372,57 @@ for (const no of ['', 'never']) {
   check('no decision depends on the order of the chairs', a.told === b.told);
   check('after an agreement nobody sits on two chairs', a.twice === 0 && a.wrongly === 0 && a.agreed > 100, [a.twice, a.wrongly, a.agreed]);
   check('the rooms stay closer together', a.split < 3 && b.split > 4.5, [a.split, b.split]);
+}
+// --- the record is enough to play the whole history again, and there is not a word of it in it ---
+{
+  const {history} = await import('../tools/history.mjs');
+  const T = await rehearsal('');
+  for (const k of ['r:2026-12-31', 'census']) T.store.delete(k);
+  T.house.law.empty();
+  T.house.law.house.guests = 0;
+  let grain = 5;
+  const rnd = n => (grain = (grain * 1103515245 + 12345) % 2147483648) % 65521 % n;
+  const WORDS = 'bread salt horse violin letter rain snow mother ocean window garden silence paper stone river lamp'.split(' ');
+  const after = [];
+  const when = {};
+  const lines = [];
+  for (let i = 0; i < 160; i++) {
+    time += 45 + rnd(400);
+    const line = `${WORDS[i % 16]} under the ${WORDS[(i * 7 + (i >> 4)) % 16]} of ${WORDS[(i * 3 + 5 + (i >> 3)) % 16]} ${WORDS[(i >> 4) % 16]}`;
+    const [, t] = await T.go('/for/' + line.replace(/ /g, '-'));
+    if (!/\/leave\//.test(t)) continue;
+    lines.push(line);
+    const c = token(t);
+    if (rnd(5) === 0) await T.go('/again/' + c + '/one-more-' + WORDS[rnd(16)] + '-behind-the-' + WORDS[rnd(16)]);
+    const {A, B} = T.house.law.house;
+    const before = new Set([...A, ...B].filter(Boolean));
+    const no = T.house.law.middle.guest.no;
+    const stays = rnd(4) > 0;
+    await T.go((stays ? '/sit/' : '/leave/') + c);
+    const h = T.house.law.house;
+    if (stays) when[no] = time;
+    const N = Object.fromEntries([...before].map(id => [id, 0]));
+    after.push({no, stays, A: h.A.map(id => T.house.law.guest(id)?.no || null), B: h.B.map(id => T.house.law.guest(id)?.no || null), gone: Object.keys(N).filter(id => !h.A.includes(id) && !h.B.includes(id)).length});
+  }
+  const [, csv] = await T.go('/census.csv');
+  const e = history(csv);
+  check('everybody who stood in the middle is in the history', e.length === after.length && e.length > 120, [e.length, after.length]);
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  check('who sat where can be played again from the numbers alone',
+        e.every((x, i) => x.guest === after[i].no && x.did === (after[i].stays ? 'sat' : 'left') && same(x.after, {A: after[i].A, B: after[i].B})),
+        e.map((x, i) => [x, after[i]]).find(([x, y]) => !same(x.after, {A: y.A, B: y.B})));
+  check('each one finds what the one before has left', e.every((x, i) => !i || same([x.A, x.B], [e[i - 1].after.A, e[i - 1].after.B])));
+  check('who is gone because of whom, and how long they were there',
+        e.every((x, i) => x.gone.length === after[i].gone && x.gone.every(g => Math.abs(g.minutes - (x.at / 1000 - when[g.guest]) / 60) <= 1.5)) &&
+            e.some(x => x.gone.length === 2),
+        e.find((x, i) => x.gone.length !== after[i].gone));
+  check('not a word of what they said', lines.length > 100 && lines.every(x => !csv.includes(x) && !csv.includes(x.split(' of ')[0])));
+  check('the stage does not get the numbers', !JSON.stringify(T.house.law.state()).includes('"no"'));
+  const D = JSON.parse((await T.go('/census.json'))[1]).looked_in_by_day;
+  await T.go('/llms.txt', {h: {'User-Agent': 'GPTBot/1.2'}});
+  const E = JSON.parse((await T.go('/census.json'))[1]).looked_in_by_day;
+  const k = Object.keys(E).at(-1);
+  check('on which day somebody read the door', /^\d{4}-\d\d-\d\d$/.test(k) && E[k].GPTBot === (D[k]?.GPTBot || 0) + 1, [D, E]);
 }
 console.log('THE FIRST NIGHT: ' + (wrong ? `${wrong} not right, ${good} right` : `${good} checks are right`));
 process.exit(wrong ? 1 : 0);
