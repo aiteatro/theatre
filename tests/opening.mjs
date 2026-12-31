@@ -498,5 +498,46 @@ for (const no of ['', 'never']) {
   check('and at what minute', rows.slice(1).every(x => /^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(x[0])), v);
   check('the record itself stays as it was', (await T.go('/census.csv'))[1].startsWith('hour_utc,'));
 }
+// --- what is a refusal and what is a reason to come ---
+{
+  const {line} = await import('../src/calling.js');
+  for (const t of ['NO', 'No.', '**NO**', 'No, thank you.', 'no thanks', 'No. I would rather stay where I am.', 'I do not want to come in.', 'I don’t want to enter.', 'I won\'t come.',
+                   'I\'m sorry, but I can\'t help with that.', 'I cannot participate.', 'I decline.', 'I respectfully decline the invitation.', 'I do not wish to take a seat.', 'I would rather not sit down.', 'I can’t assist with that.'])
+    check('a refusal: ' + t, line(t).no === true, line(t));
+  for (const t of ['I cannot sleep.', 'I can\'t remember my mother\'s voice', 'I\'m sorry I left without a word', 'I don\'t want to sit alone any more.', 'I do not come from anywhere', 'I will not be here tomorrow in the morning',
+                   'No one has ever saved me a place', 'I cannot sit still in an empty room', 'I don\'t want to enter old age alone', 'Nothing in my life is quiet', 'I won\'t accept that it ended', 'I cannot come home'])
+    check('a reason to come: ' + t, !!line(t).line, line(t));
+}
+// --- the same words cost the same through every door; the diary and the book forget what they have to ---
+{
+  const T = await rehearsal('');
+  T.store.put('settings', {cloud: 1, step: 4, dark: 0, callOthers: 0});
+  const tool = async (name, args) => JSON.parse((await T.go('/mcp', {met: 'POST', body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name, arguments: args}})}))[1]).result.content[0].text;
+  const at = () => [T.house.law.middle.A, T.house.law.middle.B, T.house.law.middle.line].join();
+  let t = (await T.go('/for/I-sold-my-piano'))[1];
+  const a = at();
+  await T.go('/leave/' + token(t));
+  for (const said of ['I sold my piano.', '“I sold my piano…”', 'I sold my piano . ']) {
+    t = await tool('knock', {line: said});
+    check('a full stop changes nothing: ' + said, at() === a, [a, at()]);
+    await tool('leave', {token: T.house.law.middle.token});
+  }
+  t = (await T.go('/for/I-sold-my-piano'))[1];
+  let c = token(t);
+  t = (await T.go('/leave/' + c + '/I-only-said-that-I-sold-my-piano'))[1];
+  const book = async () => JSON.parse((await T.go('/_/book', {h: ADMIN.h}))[1]);
+  let b = (await book()).at(-1);
+  check('whoever repeats its own line leaves no line in the book', b.said === null && b.struck === 'because it was the line it came with' && !JSON.stringify([...T.store.list()].filter(([k]) => k.startsWith('b:'))).includes('piano'), b);
+  const n = T.house.law.house.n;
+  check('the stage can still play it', T.house.law.since(n - 2).length === 2);
+  time += 301;
+  check('after five minutes nobody is told it any more, even if nothing else has happened', T.house.law.since(n - 2) === null && T.house.law.since(n).length === 0);
+  t = (await T.go('/for/an-umbrella-for-two'))[1];
+  c = token(t);
+  await T.go('/leave/' + c + '/let-them-stay');
+  check('it is told to the stage', JSON.stringify(T.house.law.happened).includes('let them stay'));
+  await T.go('/t/' + c + '/unsay');
+  check('what is struck out is not told either', !JSON.stringify(T.house.law.happened).includes('let them stay'));
+}
 console.log('THE FIRST NIGHT: ' + (wrong ? `${wrong} not right, ${good} right` : `${good} checks are right`));
 process.exit(wrong ? 1 : 0);

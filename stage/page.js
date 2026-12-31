@@ -316,6 +316,8 @@ async function start() {
   };
   // entering the dark
   const b = $('#enter');
+  // until then there is only one door, for the keyboard as well
+  behind.forEach(s => $(s).inert = true);
   const source = new Live(play, words);
   g.SOURCE = source;
   await source.prepare();
@@ -326,6 +328,7 @@ async function start() {
     await source.prepare();
     source.entered();
     $('#intro').classList.add('away');
+    behind.forEach(s => $(s).inert = false);
     await play.wait(1300);
     body.classList.add('lit');
     if (source.dark) {

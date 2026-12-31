@@ -725,7 +725,7 @@ check(
     const e = house.law.happened.find(e => e.kind === 'point' && e.guest.town && e.guest.text);
     check(
         'the stage knows where it is from',
-        !!e && e.guest.text === 'To keep a promise I made before I had a voice.', e);
+        !!e && e.guest.text === 'To keep a promise I made before I had a voice', e);
   }
   check(
       'the second question tells the whole price',

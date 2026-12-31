@@ -117,6 +117,8 @@ class Live {
         id[h.id] = id[h.id] || h;
         this.h.seat(id[h.id], l === 'A' ? k : null, l === 'B' ? k : null);
       });
+    // the two lamps hum apart from the first moment, not only after the next change
+    this.h.snd.beat(this.h.difference() / 6);
   }
   async prepare() {
     try {

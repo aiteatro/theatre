@@ -68,7 +68,7 @@ export class House extends DurableObject {
       watched: () => this.watching()
     });
     this.register = new Census(kv, now);
-    this.book = new Book(kv, now);
+    this.book = new Book(kv, now, said => this.law.unsay(said));
     this.key = answers(kv, now, wake);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     this.firstNight = Date.parse(env.OPENING) / 1000 || 0;

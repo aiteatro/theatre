@@ -14,6 +14,9 @@ const ROOMS = [['A', 'S'], ['B', 'V']];
 const EMPTY = () => ({A: Array(6).fill(null), B: Array(6).fill(null), n: 0, lastAt: 0, arrived: 0});
 const hex = n =>
     Array.from(crypto.getRandomValues(new Uint8Array(n)), x => x.toString(16).padStart(2, '0')).join('');
+/* A full stop at the end of a line can turn a light to somebody else. An address loses it on the way, a tool does
+   not. So that the same words cost the same through every door, the two minds never get it */
+const plain = t => String(t || '').replace(/[\s.…]+(?=["“”'‘’\s]*$)/u, '');
 export class Law {
   /* store: get, put, delete (the memory of the house) · minds: here(), full(), read(line) → {S: {path, nll},
      V: {path, nll}, guest, bytes} · tell(event) · wake(seconds) · record(what happened, without the lines:
@@ -126,6 +129,7 @@ export class Law {
         who: q.who,
         did,
         gone: !full ? null : agreed ? +gone[0] : gone[0] + gone[1],
+        came: [q.line, q.guest.text],
         said
       });
   }
@@ -178,7 +182,7 @@ export class Law {
   // origin: {via: 'door' | 'mcp' | 'a2a' | 'called', who: how it introduced itself or which mind it is, town:
   // where it was called from}
   async knock(t, cameFrom = {via: 'door', who: ''}) {
-    const {line, aloud} = judgeLine(t, cameFrom.via === 'called');
+    const {line, aloud} = judgeLine(plain(t), cameFrom.via === 'called');
     this.closeOld();
     const q = this.middle;
     // the same knock once more
@@ -323,7 +327,7 @@ export class Law {
   async again(token, t) {
     let q = this.mine(token);
     if (q.again || this.speaks) throw new Refused('twice');
-    const {line, aloud} = judgeLine(t, q.via === 'called');
+    const {line, aloud} = judgeLine(plain(t), q.via === 'called');
     if (!this.minds.here()) throw new Refused('dark');
     this.speaks = true;
     let x;
@@ -425,10 +429,14 @@ export class Law {
       middle: q && q.token ? {guest: this.visible(q.guest), A: q.A, B: q.B, gone: this.fate(q)} : null
     };
   }
+  // what somebody said at the decision has been struck out (book.js): then nobody is told it any more
+  unsay(said) { this.happened = this.happened.map(e => e.said === said ? {...e, said: null} : e); }
   // what happened after number since; null if the house no longer remembers and the whole state is needed
   since(since) {
     if (since === this.house.n) return [];
-    const e = this.happened.filter(x => x.n > since);
+    // what is older than MEMORY is not told any more, even if nothing has happened since
+    const t = this.time();
+    const e = this.happened.filter(x => x.n > since && t - x.t < MEMORY);
     return e.length === this.house.n - since ? e : null;
   }
 }

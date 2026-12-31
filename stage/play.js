@@ -695,6 +695,7 @@ class Play {
   }
   // order: who sits where in the cold light from now on, when agreement has moved somebody
   async sitDown(z, order) {
+    const before = this.howMany();
     const {A: iA, B: iB} = this.chosen;
     this.chosen = null;
     const [to, nb] = this.newcomer;
@@ -799,7 +800,8 @@ class Play {
     const howMany = this.howMany();
     this.snd.beat(this.difference() / 6);
     await this.wait(1600);
-    if (howMany > 6) {
+    // also when there are only six again
+    if (howMany > 6 || before > 6) {
       this.sl.say([{d: '(Six chairs. ' + g.number(howMany) + ' are here.)'}]);
       await this.wait(3800);
     }

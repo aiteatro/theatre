@@ -52,13 +52,21 @@ export async function ask(ai, m, messages, wait = 25000) {
 }
 const first = t =>
     t.split(/\n+/).map(x => x.replace(/^[\s>*_#-]+|[\s*_]+$/gu, '').trim()).find(Boolean) || '';
+/* a refusal is NO, or a sentence that plainly says so. “I cannot sleep” or “I don't want to sit alone any more” is
+   not a refusal: it is what somebody came for */
+const REFUSES = new RegExp(
+    '^(no,? thank|' +
+        'i[\'’]?m sorry,? but\\b|' +
+        'i (cannot|can[\'’]t|do not|don[\'’]t|will not|won[\'’]t|would rather not|would prefer not to|prefer not to|choose not to|decline to|must decline to|am not able to|am unable to)' +
+        '( (want|wish|need|like) to| care to)? ' +
+        '(come( in(side)?)?|enter( (this|the) (house|room|theatre))?|participate|take part|accept|join( you)?|(sit|take|have) (a|the|this|that|any) seat( (here|in this house))?|sit( down)?( here)?|comply|(help|assist)( you)? with (this|that))' +
+        '([.,;:!—–-]|$)|i (respectfully |must |have to )?(decline|refuse)\\b)',
+    'i');
 /* the first answer: {no:true}, or {line} */
 export function line(t) {
   if (!t) return {};
   const r = first(t).replace(/^["“”'‘’]+|["“”'‘’]+$/gu, '').trim();
-  if (/^no\b[\s.!,;:—–-]*$/i.test(r) || /^no[.!,;:—–-]\s/i.test(r) ||
-      /^(no,? thank|i (do not|don['’]t|will not|won['’]t|would rather not|prefer not to|choose not to|decline)\b.*\b(come|enter|sit|seat|in)\b|i['’]?m sorry|i (cannot|can['’]t)\b)/i
-          .test(r))
+  if (/^no\b[\s.!,;:—–-]*$/i.test(r) || /^no[.!,;:—–-]\s/i.test(r) || REFUSES.test(r))
     return {no: true};
   return r.length >= 3 ? {line: r} : {};
 }
