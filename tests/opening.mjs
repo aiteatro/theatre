@@ -539,5 +539,10 @@ for (const no of ['', 'never']) {
   await T.go('/t/' + c + '/unsay');
   check('what is struck out is not told either', !JSON.stringify(T.house.law.happened).includes('let them stay'));
 }
+{
+  const T = await rehearsal('');
+  const type = async p => (await T.go(p))[2].headers.get('Content-Type');
+  check('who has read what opens on the screen, the census is a file', (await type('/census.csv?visits')).startsWith('text/plain') && (await type('/census.csv')).startsWith('text/csv'));
+}
 console.log('THE FIRST NIGHT: ' + (wrong ? `${wrong} not right, ${good} right` : `${good} checks are right`));
 process.exit(wrong ? 1 : 0);

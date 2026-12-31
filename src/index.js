@@ -154,7 +154,9 @@ export default {
         const H = {'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'all', ...CORS};
         const who = human(r) || passerBy(r) ? null : family(r.headers.get('User-Agent'));
         if (c.endsWith('.csv'))
-          return text(await house(env).records(who, u.searchParams.has('visits')), 200, {...H, 'Content-Type': 'text/csv; charset=utf-8'});
+          return text(await house(env).records(who, u.searchParams.has('visits')), 200,
+                      // who has read what opens on the screen; the census itself is a file
+                      {...H, 'Content-Type': (u.searchParams.has('visits') ? 'text/plain' : 'text/csv') + '; charset=utf-8'});
         const d = await house(env).census(who);
         if (c.endsWith('.json'))
           return text(

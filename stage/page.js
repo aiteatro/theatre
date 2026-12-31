@@ -308,11 +308,26 @@ async function start() {
     $('#copy').textContent = ok ? 'copied' : 'select the line above';
     setTimeout(() => $('#copy').textContent = 'copy', 2200);
   };
-  $('#bSound').onclick = () => {
-    const on = $('#bSound').getAttribute('aria-pressed') !== 'true';
+  const remember = (k, v) => {
+    try {
+      v === undefined ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v);
+    } catch {}
+  };
+  const recall = k => {
+    try {
+      return sessionStorage.getItem(k);
+    } catch { return null; }
+  };
+  const loud = on => {
     $('#bSound').setAttribute('aria-pressed', on);
     $('#bSound').textContent = on ? 'sound on' : 'sound off';
     sound.silence(!on);
+    if (on) sound.start();
+  };
+  $('#bSound').onclick = () => {
+    const on = $('#bSound').getAttribute('aria-pressed') !== 'true';
+    loud(on);
+    remember('schism-sound', on ? 'on' : 'off');
   };
   // entering the dark
   const b = $('#enter');
@@ -320,14 +335,23 @@ async function start() {
   behind.forEach(s => $(s).inert = true);
   const source = new Live(play, words);
   g.SOURCE = source;
+  // whoever only went to read the census and comes back is in the hall at once, without the title
+  const left = +recall('schism-out') || 0;
+  const nav = (performance.getEntriesByType('navigation')[0] || {}).type;
+  const back = left && Date.now() - left < 1800000 && nav !== 'reload';
+  remember('schism-out');
+  if (back) $('#intro').remove();
   await source.prepare();
-  b.disabled = false;
-  b.onclick = async () => {
+  const enter = async () => {
     b.disabled = true;
-    await Promise.race([sound.start(), play.wait(1500)]);
-    await source.prepare();
+    if (!back) {
+      await Promise.race([sound.start(), play.wait(1500)]);
+      await source.prepare();
+    }
     source.entered();
-    $('#intro').classList.add('away');
+    addEventListener('pagehide', () => remember('schism-out', Date.now()));
+    stayAwake();
+    if (!back) $('#intro').classList.add('away');
     behind.forEach(s => $(s).inert = false);
     await play.wait(1300);
     body.classList.add('lit');
@@ -344,6 +368,52 @@ async function start() {
     }
     source.begin();
   };
+  b.disabled = false;
+  b.onclick = enter;
+  if (!back) return;
+  // a browser lets a page sound only after it has been touched
+  loud(false);
+  if (recall('schism-sound') !== 'off') {
+    const touched = e => {
+      if ($('#bSound').contains(e.target)) return;
+      for (const k of TOUCH) removeEventListener(k, touched, true);
+      if ($('#bSound').getAttribute('aria-pressed') !== 'true') loud(true);
+    };
+    for (const k of TOUCH) addEventListener(k, touched, true);
+    $('#bSound').addEventListener('click', () => {
+      for (const k of TOUCH) removeEventListener(k, touched, true);
+    });
+  }
+  enter();
+}
+const TOUCH = ['click', 'touchend', 'keydown'];
+/* while somebody watches, the telephone does not go dark. After an hour without a touch it may: nobody knows whether
+   there still is anybody in front of it */
+function stayAwake() {
+  let lock = null;
+  let asking = false;
+  let touched = performance.now();
+  const ask = async () => {
+    if (g.PLAY && g.PLAY.snd) g.PLAY.snd.wake();
+    if (!navigator.wakeLock || lock || asking || document.hidden || performance.now() - touched > 3600000) return;
+    asking = true;
+    try {
+      const l = lock = await navigator.wakeLock.request('screen');
+      l.addEventListener('release', () => {
+        if (lock === l) lock = null;
+      });
+    } catch {} finally { asking = false; }
+  };
+  document.addEventListener('visibilitychange', ask);
+  for (const k of TOUCH)
+    addEventListener(k, () => {
+      touched = performance.now();
+      ask();
+    }, true);
+  setInterval(() => {
+    if (lock && performance.now() - touched > 3600000) lock.release().catch(() => {});
+  }, 60000);
+  ask();
 }
 /* an agent that sits in the browser gets the same door as tools (WebMCP) */
 async function tools() {

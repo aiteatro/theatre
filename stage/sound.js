@@ -17,16 +17,16 @@ class Sound {
     this.difference = 0;
   }
   async start() {
-    if (this.on) return;
+    if (this.on || this.starting) return;
     const AC = g.AudioContext || g.webkitAudioContext;
     if (!AC) return;
+    this.starting = true;
     const c = this.c = new AC();
-    this.on = true;
     try {
       await c.resume();
     } catch {}
     this.out = c.createGain();
-    this.out.gain.value = .9;
+    this.out.gain.value = this.enabled ? .9 : 0;
     const k = c.createDynamicsCompressor();
     k.threshold.value = -14;
     k.ratio.value = 3;
@@ -191,7 +191,15 @@ class Sound {
       } else o.connect(this.out);
       return {o, os};
     });
+    // only now is everything ready to be played; whoever has come back starts it in the middle of the play
+    this.on = true;
     this.beat(this.difference);
+    if (this.lit && this.enabled)
+      this.lit.forEach((s, i) => this.lamps[i].o.gain.setTargetAtTime(.0135 * s, c.currentTime, .9));
+  }
+  // after the telephone has been locked, or after a call
+  wake() {
+    if (this.on && this.c.state !== 'running') this.c.resume().catch(() => {});
   }
   _hall(d) {
     const c = this.c;
@@ -264,6 +272,8 @@ class Sound {
     this.play(this.clothes, {gain: .055 * strength, pan: x / 4, rate: .8 + rnd() * .3, wet: .4});
   }
   lamp(i, strength, suddenly) {
+    this.lit = this.lit || [0, 0];
+    this.lit[i] = strength;
     if (!this.on) return;
     const l = this.lamps[i];
     const t = this.c.currentTime;
@@ -273,8 +283,6 @@ class Sound {
       this.play(
           this.switchSound,
           {gain: strength > 0 ? .20 : .13, pan: i ? .7 : -.7, wet: .8, rate: strength > 0 ? 1 : .86});
-    this.lit = this.lit || [0, 0];
-    this.lit[i] = strength;
   }
   beat(r) {
     this.difference = r;
