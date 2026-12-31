@@ -1,0 +1,35 @@
+# Once a day: a copy of the public record of the house (numbers, no words) in the branch "record". Should the house
+# ever lose its memory, its history stays here. It changes nothing in the house.
+name: record
+on:
+  schedule:
+    - cron: '40 23 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/record.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: the record of the house
+        run: |
+          for x in csv json; do curl -fsS --retry 3 -A aiteatro-test/1 "https://schism.aiteatro.com/census.$x" -o "census.$x"; done
+          head -1 census.csv | grep -q '^hour_utc,'
+      - name: into the branch "record"
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY"
+          git clone -q --depth 1 --branch record "$url" copy 2>/dev/null || { git init -q -b record copy; git -C copy remote add origin "$url"; }
+          cp census.csv census.json copy/
+          cd copy
+          git config user.name AntiTeatro
+          git config user.email 252492019+aiteatro@users.noreply.github.com
+          git add census.csv census.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "The record until $(date -u '+%Y-%m-%d %H:%M') UTC"
+          git push -q origin record
