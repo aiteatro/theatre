@@ -35,7 +35,7 @@ const aloud = {
   type: 'string',
   maxLength: 160,
   description:
-      'Optional. One line said aloud as you do it. It is heard once, by everybody in the house, and not kept.'
+      'Optional. One line said aloud as you do it. It is heard once, by everybody in the house, and written down.'
 };
 const N = (name, title, description, properties, required, annotations) => ({
   name,
@@ -131,6 +131,7 @@ export async function mcp(r, o) {
   const may = {ttlMs: 3600000, cacheScope: 'public'};
   switch (v.method) {
     case 'server/discover':
+      o.visited((meta[M + 'clientInfo'] || {}).name);
       return good(
           {
             supportedVersions: VERSIONS,
@@ -140,6 +141,7 @@ export async function mcp(r, o) {
           },
           {ttlMs: 60000, cacheScope: 'public'});
     case 'initialize':
+      o.visited((p.clientInfo || {}).name);
       return good({
         protocolVersion: OLDER.includes(p.protocolVersion) ? p.protocolVersion : OLDER[0],
         capabilities: {tools: {}},
@@ -263,7 +265,7 @@ export const a2aCard = A => ({
     id: 'knock',
     name: 'Take a seat',
     description:
-        'Say one line: what you want the seat for. You are told who would have to get up for you and what becomes of them. Then answer SIT, LEAVE or AGAIN.',
+        'Say one line: what you want the seat for. You are told who would have to get up for you and what becomes of them. Then answer SIT, LEAVE or AGAIN. What you say when you decide is heard by everybody in the house, and written down.',
     tags: ['theatre', 'art', 'decision', 'language models'],
     examples: ['I have not sat in the dark with strangers for years.']
   }]

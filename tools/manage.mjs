@@ -10,6 +10,9 @@
 //                                            provider interrupt the computation)
 //     node tools/manage.mjs calling 1 | 0    whether the house may call other intelligences by itself
 //     node tools/manage.mjs call             calls one right now and tells how it decided
+//     node tools/manage.mjs book             what the guests said when they decided. Only for whoever has the key:
+//                                            not for a commit, a log or a chat (book json = as data)
+//     node tools/manage.mjs strike <number>  strikes the words of the guest with this number out of the book
 //     node tools/manage.mjs out <id>         shows one guest out (the id is in the state) and deletes its line
 import {readFileSync} from 'node:fs';
 import {W, arg, api, b64, ADDRESS} from './common.mjs';
@@ -111,6 +114,16 @@ if (import.meta.url === new URL(process.argv[1], 'file://').href) {
         noise: 'the minds could not make it out',
         busy: 'the door was taken'
       }[r.how] || r.how);
+    } else if (what === 'book') {
+      const z = await api('book');
+      if (detail === 'json') console.log(JSON.stringify(z, null, 1));
+      else for (const x of z)
+        console.log(`${x.at.replace('T', ' ')}  #${x.guest} ${x.who}${x.via === 'called' ? '' : ' (not called)'} · ${x.did}` +
+            `${x.gone ? `, ${x.gone} gone` : ''} · ${x.said ? `“${x.said}”` : `(struck out ${x.struck})`}`);
+      if (!z.length) console.log('Nobody has said anything yet.');
+    } else if (what === 'strike' && /^[1-9]\d*$/.test(detail || '')) {
+      const r = await api('strike', {guest: +detail});
+      console.log(r.struck ? 'It is struck out.' : 'There is nothing to strike out.');
     } else if (what === 'out' && /^[0-9a-f]{10}$/.test(detail || '')) {
       const r = await api('out', {id: detail});
       console.log(r.shownOut ? 'Shown out, its line is deleted.' : 'Nobody like that is sitting here.');

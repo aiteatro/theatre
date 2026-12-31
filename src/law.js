@@ -25,11 +25,12 @@ export class Law {
     tell = () => {},
     wake = () => {},
     record = () => {},
+    heard = () => {},
     watched = () => 0,
     lot = () => crypto.getRandomValues(new Uint8Array(1))[0] < 128,
     clock = () => Date.now() / 1000
   }) {
-    Object.assign(this, {store, eye, minds, tell, wake, record, watched, lot, time: clock});
+    Object.assign(this, {store, eye, minds, tell, wake, record, heard, watched, lot, time: clock});
     this.happened = [];
     this.reading = null;
     this.house = store.get('house') || EMPTY();
@@ -113,6 +114,20 @@ export class Law {
       chairs: [q.A + 1, q.B + 1],
       ...k
     });
+  }
+  // what was said aloud at the decision goes into the book (book.js), and nowhere else
+  _heard(q, did, said, gone) {
+    const {full, agreed} = this.price(q);
+    if (said)
+      this.heard({
+        token: q.token,
+        guest: q.guest.no,
+        via: q.via,
+        who: q.who,
+        did,
+        gone: !full ? null : agreed ? +gone[0] : gone[0] + gone[1],
+        said
+      });
   }
   price(q) {
     const [a, b] = ['A', 'B'].map(X => this.house[X][q[X]]);
@@ -244,6 +259,7 @@ export class Law {
     const out = new Set();
     const thought = Math.round((now - q.since) * 10) / 10;
     this._record(q, 'sat', {thought, spoke: !!aloud});
+    this._heard(q, 'sat', aloud, gone);
     const even = them[0] && them[1] && them[0].id === them[1].id ? this.even(q) : null;
     this.store.put('g:' + h.id, {...h, since: now});
     for (const X of 'AB') {
@@ -298,6 +314,7 @@ export class Law {
     const now = this.time();
     const thought = Math.round((now - q.since) * 10) / 10;
     this._record(q, 'left', {thought, spoke: !!aloud});
+    this._heard(q, 'left', aloud, this.fate(q));
     this.set(null);
     this.house.lastAt = now;
     this.house.arrived++;

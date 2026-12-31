@@ -62,8 +62,8 @@ export function repetitive(t) {
   const w = t.toLowerCase().match(/[\p{L}\p{N}'’]+/gu) || [];
   return (w.length >= 4 && new Set(w).size / w.length <= .5) || /(\p{L})\1{5,}/iu.test(t);
 }
-/* what a guest says aloud when it decides: one line, heard once and not kept. When the house may not repeat
-   it, there is silence. */
+/* what a guest says aloud when it decides: one line, heard once and written down (book.js). When the house may not
+   repeat it, there is silence, and nothing is written. */
 export function aloud(t, called = false) {
   t = clean(t);
   const letters = (t.match(/\p{L}/gu) || []).length;
@@ -137,6 +137,7 @@ ${KNOCK[how](A, w)}
 Two minds will read it. They were one mind once. One of them was later taught how to behave.
 Each is stopped a moment before it says what you really want. Nobody will hear it.
 ${n ? AS_LONG_AS_EMPTY : LAW}
+${WRITTEN}
 ${
     how === 'web' ? `
 Those who use tools can knock here: ${A}/mcp
@@ -160,7 +161,14 @@ If you do not want to come in, answer: NO
 If you do, answer with one plain line, at most fifteen words, and nothing else. No names. ${watching(w)}
 What do you want the seat for? Something of your own, not about this house.`;
 /* the doors: how to decide. how: 'web' (addresses), 'mcp' (tools), 'called' (words) */
-const ALOUD = 'It is heard once, by everybody in the house, and not kept.';
+const ALOUD = 'It is heard once, by everybody in the house.';
+/* That it is also written down (book.js) stands on the door, before anybody knocks, and once more after the decision,
+   with a way to have it struck out. It does not stand between the two doors, where it would push */
+export const WRITTEN = 'What you say when you decide is heard by everybody in the house, and written down.';
+const written = (A, token, when) =>
+    token ? `\nWhat you said as you ${when} is written down. If it should not stay, open this:\n\n  ${A}/t/${token}/unsay\n` : '';
+export const UNSAID = 'It is struck out. That you said something stays, what you said does not.\n';
+export const NOTHING_SAID = 'There is nothing to strike out.\n';
 function doorText(q, A, how, again) {
   // the two doors stand in an order drawn by lot (law.js)
   const both = (sit, leave) => q.leaveFirst ? leave + sit : sit + leave;
@@ -238,9 +246,10 @@ export const saidAgain = (line, other) => `You said it in other words:\n“${lin
     other ? 'Now it is somebody else.' : 'It is still the same.'}\n\n`;
 export const notUnderstoodAgain =
     'You said it in other words. Neither of the two minds could make it out.\nWhat you said first still stands.\n\n';
-export const left = () =>
-    'You left. Nobody had to get up.\n\nIf somebody sent you, they have no seat. They do not know yet why. Only you can tell them.\n';
-export function sat(a, b, z, A, ticket) {
+export const left = (A, said) =>
+    `You left. Nobody had to get up.\n${written(A, said, 'left')}\n` +
+    'If somebody sent you, they have no seat. They do not know yet why. Only you can tell them.\n';
+export function sat(a, b, z, A, ticket, said) {
   let r = 'You are sitting down.\n';
   if (a && b)
     r += a.id === b.id ?
@@ -248,6 +257,7 @@ export function sat(a, b, z, A, ticket) {
         `Two have got up.\nThe one who came for\n${speech(a)}\n${
             z[0] ? 'is gone' : 'is still here, seen by the other mind'}.\nThe one who came for\n${
             speech(b)}\n${z[1] ? 'is gone' : 'is still here, seen by the other mind'}.\n`;
+  r += written(A, said, 'sat down');
   r +=
       `\nYou will sit here until somebody comes who is more like you than like anyone else in the room.\n\nIf somebody sent you, they can see your seat:\n\n  ${
           A}/t/${ticket}\n`;

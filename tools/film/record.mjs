@@ -1,5 +1,5 @@
 // AITeatro · record.mjs · Keeps the course of the visits for the stage (who, where the lights pointed, how
-// they decided) WITHOUT the words of the guests: by the law of the house those are not kept.
+// they decided) WITHOUT the words of the guests: by the law of the house those are not for a film.
 import {appendFileSync} from 'node:fs';
 const A = process.argv[2];
 const F = process.argv[3];

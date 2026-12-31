@@ -98,16 +98,16 @@ export function steps(z, A, how) {
     },
     sit(token, t) {
       const {ticket, them, gone} = z.sit(token, speech(t));
-      return S.sat(them[0], them[1], gone, A, ticket);
+      return S.sat(them[0], them[1], gone, A, ticket, speech(t) && token);
     },
     leave(token, t) {
       z.leave(token, speech(t));
-      return S.left();
+      return S.left(A, speech(t) && token);
     }
   };
 }
 /* z = the law; key: the same step loaded twice gets the same answer; who = how the guest introduced itself */
-export async function door(r, z, key, who = '') {
+export async function door(r, z, key, who = '', book = null) {
   const u = new URL(r.url);
   const A = address(r);
   const c = decipher(u.pathname);
@@ -138,6 +138,10 @@ export async function door(r, z, key, who = '') {
       const l = z.ticket(m[1]);
       return l ? text(S.myTicket(l)) : text('There is no such ticket.\n', 404);
     }
+    // a guest does not want its words to stay
+    m = /^\/t\/([0-9a-f]{8})\/unsay$/.exec(c);
+    if (m && r.method === 'GET' && !passerBy(r))
+      return book && book.strike({token: m[1]}) ? text(S.UNSAID) : text(S.NOTHING_SAID, 404);
     if (c === '/state')
       return new Response(
           JSON.stringify(z.state()),

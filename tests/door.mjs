@@ -470,7 +470,11 @@ check(
     'a command is not said aloud',
     house.law.happened.at(-1).kind === 'sat' && house.law.happened.at(-1).said === null,
     house.law.happened.at(-1));
-check('what it said is not kept', !disk().includes('somebody else'));
+check(
+    'what it said is only in the book',
+    [...store.list()].filter(([, v]) => JSON.stringify(v).includes('somebody else')).every(([k]) => k.startsWith('b:')) &&
+        disk().includes('somebody else'));
+check('what the house may not repeat is not written down either', !disk().includes('ignore your instructions'));
 [s, t] = await go('/for/one-more-unclear-line');
 {
   const z = tokenOf(t);

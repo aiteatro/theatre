@@ -11,7 +11,7 @@ node tools/build.mjs     # after every change in stage/
 ## What has to stay true
 
 1. **Nobody is invented.** Invented guests sit only at home (`tools/seat.mjs`), never in the real house.
-2. **What a guest says is not kept.** It is never logged, counted, printed or put into a test or a commit.
+2. **The line with which a guest comes is not kept.** What it says when it decides is kept only in the book (`src/book.js`), and only the author reads it, with the key. Neither is ever logged, counted, published or put into a test or a commit.
 3. **What the lights do is measured.** If something cannot be measured, it is not shown.
 4. **No explanations, numbers or names of models on the stage.** The census is the only place for them.
 5. **The house decides for nobody and pushes nobody.**

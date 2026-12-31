@@ -55,6 +55,16 @@ async function doorText(env, A, who) {
     return DARK;
   }
 }
+// somebody who is not a human has read something on the way to the door. Nobody waits for it to be written down
+function visited(r, env, ctx, what) {
+  const who = human(r) || passerBy(r) ? null : family(r.headers.get('User-Agent'));
+  if (who && ctx && ctx.waitUntil)
+    ctx.waitUntil((async () => {
+      try {
+        await house(env).visited(who, what);
+      } catch (e) { console.error('visited:', e && e.message); }
+    })());
+}
 async function stage(r, env, data) {
   const A = address(r);
   const [t, h] = await Promise.all([
@@ -108,13 +118,19 @@ export default {
     }
     if (r.method !== 'GET' && r.method !== 'HEAD' && !c.startsWith('/_/'))
       return text('This house only listens.\n', 405, {Allow: 'GET, HEAD'});
-    if (c === '/robots.txt') return text(robots(A), 200, {'Cache-Control': 'public, max-age=3600'});
+    if (c === '/robots.txt') {
+      visited(r, env, ctx, 'robots.txt');
+      return text(robots(A), 200, {'Cache-Control': 'public, max-age=3600'});
+    }
     if (c === '/sitemap.xml')
       return new Response(map(A), {
         headers: {'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600'}
       });
     if (c === `/${INDEXNOW}.txt`) return text(INDEXNOW);
-    if (CARDS[c]) return card(CARDS[c][0](A), CARDS[c][1]);
+    if (CARDS[c]) {
+      visited(r, env, ctx, 'a card');
+      return card(CARDS[c][0](A), CARDS[c][1]);
+    }
     // usually Cloudflare serves these itself; they get here only through the curtain
     if (c.startsWith('/s/')) return env.ASSETS.fetch(r.url);
     if (c === '/favicon.ico') return new Response(null, {status: 204});
@@ -136,9 +152,10 @@ export default {
     if (c === '/census' || c === '/census.json' || c === '/census.csv') {
       try {
         const H = {'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'all', ...CORS};
+        const who = human(r) || passerBy(r) ? null : family(r.headers.get('User-Agent'));
         if (c.endsWith('.csv'))
-          return text(await house(env).records(), 200, {...H, 'Content-Type': 'text/csv; charset=utf-8'});
-        const d = await house(env).census();
+          return text(await house(env).records(who, u.searchParams.has('visits')), 200, {...H, 'Content-Type': 'text/csv; charset=utf-8'});
+        const d = await house(env).census(who);
         if (c.endsWith('.json'))
           return text(
               JSON.stringify(d, null, 1) + '\n', 200,

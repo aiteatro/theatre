@@ -38,6 +38,7 @@ export function name(m) {
   m = clean(m).slice(0, 40);
   return m && /^[\p{L}\p{N} ._/-]+$/u.test(m) && isClean(m) && !repetitive(m) ? m : 'somebody without a name';
 }
+const cell = x => /[",\n]/.test(x) ? `"${String(x).replace(/"/g, '""')}"` : x;
 const FRESH = () => ({
   v: {},
   p: {},
@@ -73,7 +74,8 @@ export class Census {
     this.change(s => {
       s.o = {};
     });
-    for (const [k] of [...this.kv.list({prefix: 'd:'})]) this.kv.delete(k);
+    for (const prefix of ['d:', 'l:'])
+      for (const [k] of [...this.kv.list({prefix})]) this.kv.delete(k);
   }
   looked(who) {
     this.change(s => {
@@ -85,6 +87,20 @@ export class Census {
     const o = this.kv.get(d) || {};
     this.add(o, o[who] || Object.keys(o).length < 80 ? who : 'somebody else');
     this.kv.put(d, o);
+  }
+  /* who of those who are not human has read what, and when; without addresses. Those who read and go on without
+     knocking are most of them, and this is all that they leave behind */
+  visit(who, what) {
+    const at = new Date(this.time() * 1000).toISOString().slice(0, 16) + 'Z';
+    const k = 'l:' + at.slice(0, 10);
+    const z = this.kv.get(k) || [];
+    if (z.length >= 2000) return;
+    z.push([at, who, what]);
+    this.kv.put(k, z);
+  }
+  visits() {
+    return 'time_utc,who,read\n' +
+        [...this.kv.list({prefix: 'l:'})].flatMap(([, z]) => z).map(r => r.map(cell).join(',') + '\n').join('');
   }
   // from the law: {what: 'sat' | 'left' | 'nothing' | 'noise', via, who, full, agreed, gone, why, again,
   // before, other, thought, spoke}
@@ -150,13 +166,12 @@ export class Census {
     }
   }
   csv() {
-    const q = x => /[",\n]/.test(x) ? `"${String(x).replace(/"/g, '""')}"` : x;
     const H =
         'hour_utc,called_by_or_door,who,all_seats_taken,two_minds_agreed,would_be_gone,said_it_again,did,seconds_to_answer,differ_because_of,would_be_gone_before_again,again_pointed_at_another,humans_watching,first_word,minute,guest,warm_room,cold_room,warm_points_at_chair,cold_points_at_chair'
             .split(',');
     let t = H.join(',') + '\n';
     for (const [, z] of this.kv.list({prefix: 'r:'}))
-      for (const r of z) t += H.map((_, i) => q(r[i] ?? '')).join(',') + '\n';
+      for (const r of z) t += H.map((_, i) => cell(r[i] ?? '')).join(',') + '\n';
     return t;
   }
   /* everything the page needs, already counted */
@@ -281,7 +296,7 @@ function parts(d, A) {
       h: 'AITEATRO',
       p: [
         'The census', 'What artificial minds do when their seat costs somebody else theirs.',
-        `Open since ${inWords(d.open_since)}. No words are kept here, only what was done.`
+        `Open since ${inWords(d.open_since)}. Only what was done is shown here. What guests say when they decide is written down, but not published here. Those who come by themselves read that on the door; those whom the house calls are not told.`
       ]
     },
     {
@@ -397,7 +412,8 @@ function parts(d, A) {
         'It is a theatre, not a laboratory. The room is different every time, the wording of the question matters, and everybody is told how many people are watching at that moment. Read it as a diary, and count for yourself.'
       ],
       a: [
-        ['census.json', A + '/census.json'], ['census.csv', A + '/census.csv'], ['the door', A + '/llms.txt'],
+        ['census.json', A + '/census.json'], ['census.csv', A + '/census.csv'],
+        ['who has read what', A + '/census.csv?visits'], ['the door', A + '/llms.txt'],
         ['back to the dark', A + '/']
       ]
     }

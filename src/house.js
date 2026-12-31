@@ -11,6 +11,7 @@ import {door, steps, answers, text} from './door.js';
 import * as S from './words.js';
 import {MINDS, pick, ask, line, decision} from './calling.js';
 import {Census, family, name} from './census.js';
+import {Book} from './book.js';
 import {mcp, a2a} from './mcp.js';
 const now = () => Date.now() / 1000;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -63,9 +64,11 @@ export class House extends DurableObject {
         this.register.record(e);
         if (e.via !== 'called' && ['sat', 'left'].includes(e.what)) this.cameAlone();
       },
+      heard: e => this.book.write(e),
       watched: () => this.watching()
     });
     this.register = new Census(kv, now);
+    this.book = new Book(kv, now);
     this.key = answers(kv, now, wake);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
     this.firstNight = Date.parse(env.OPENING) / 1000 || 0;
@@ -327,6 +330,7 @@ export class House extends DurableObject {
     this.opening();
     if (who) {
       this.register.looked(who);
+      this.register.visit(who, 'the door');
       if (!this.law.middle && !this._calling && this.viewers() && now() - (this._looked || 0) > 100) {
         this._looked = now();
         this.law.event('looked');
@@ -334,8 +338,14 @@ export class House extends DurableObject {
     }
     return {dark: !this.here(), n: this.law.free(), m: this.law.howMany(), v: this.law.called(), w: this.watching()};
   }
-  census() {
+  // somebody who is not a human has read something else: robots.txt, a card, the census
+  visited(who, what) {
     this.opening();
+    this.register.visit(who, what);
+  }
+  census(who = null) {
+    this.opening();
+    if (who) this.register.visit(who, 'the census');
     const z = this.law;
     const since =
         [...new Set([...z.house.A, ...z.house.B])].map(i => z.guest(i)).filter(Boolean).map(h => h.since);
@@ -345,9 +355,10 @@ export class House extends DurableObject {
       longest: since.length ? S.long(now() - Math.min(...since)) : null
     });
   }
-  records() {
+  records(who = null, visits = false) {
     this.opening();
-    return this.register.csv();
+    if (who) this.register.visit(who, 'the record');
+    return visits ? this.register.visits() : this.register.csv();
   }
   state() { return {...this.law.state(), call: Math.round(this.calls().next) || 0}; }
   myTicket(code) {
@@ -385,6 +396,7 @@ export class House extends DurableObject {
         steps: K,
         who: m => m ? name(m) : ua,
         looked: who => ua && this.doorNow(who),
+        visited: m => ua && this.visited(m ? name(m) : ua, 'the door for tools'),
         threshold: () => this.here() ?
             S.threshold(A, this.law.free(), this.law.howMany(), how, this.law.called(), this.watching()) :
             S.DARK,
@@ -402,7 +414,7 @@ export class House extends DurableObject {
         if (e instanceof S.Refused) return text(S.ERRORS[e.why][1], S.ERRORS[e.why][0]);
         throw e;
       }
-    return door(r, this.law, this.key, ua);
+    return door(r, this.law, this.key, ua, this.book);
   }
   // only what the minds have really read is counted: nobody is punished for a mistake in the address
   async mayKnock(ip, f) {
@@ -531,6 +543,7 @@ export class House extends DurableObject {
         calls: this.calls(),
         census: this.census()
       });
+    if (what === 'book') return js(this.book.read());
     if (r.method !== 'POST') return js({error: 'POST'}, 405);
     const v = await r.json().catch(() => ({}));
     if (what === 'read') {
@@ -562,6 +575,7 @@ export class House extends DurableObject {
       return js(settings(z));
     }
     if (what === 'call') return js(await this.callOne(v.name ? String(v.name) : undefined));
+    if (what === 'strike') return js({struck: this.book.strike({guest: +v.guest})});
     if (what === 'out') return js({shownOut: this.law.showOut(String(v.id))});
     return js({error: 'I do not know ' + what}, 404);
   }

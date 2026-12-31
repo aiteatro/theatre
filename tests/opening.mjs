@@ -89,7 +89,7 @@ const viewer = T => {
   check('no line of the rehearsal is left', !LINES.some(l => all.includes(l)) && !/half-a|half a/.test(all));
   check(
       'no guest, no state, no ticket, no answer, no diary is left',
-      ![...store.list()].some(([k]) => /^[gvtar]:/.test(k)), [...store.list()].map(([k]) => k));
+      ![...store.list()].some(([k]) => /^[gvtarbld]:/.test(k)), [...store.list()].map(([k]) => k));
   check('what the house needs has stayed', store.get('settings').callOthers === 1 && store.get('names'));
   check(
       'what the day has cost has stayed',
@@ -423,6 +423,80 @@ for (const no of ['', 'never']) {
   const E = JSON.parse((await T.go('/census.json'))[1]).looked_in_by_day;
   const k = Object.keys(E).at(-1);
   check('on which day somebody read the door', /^\d{4}-\d\d-\d\d$/.test(k) && E[k].GPTBot === (D[k]?.GPTBot || 0) + 1, [D, E]);
+}
+// --- what is said at the decision goes into the book; the door says so, the two doors do not ---
+{
+  const S = await import('../src/words.js');
+  for (const how of ['web', 'mcp', 'words'])
+    for (const n of [0, 6])
+      check('the door says it: ' + how + n, S.threshold('A', n, 6 - n, how).includes(S.WRITTEN), S.threshold('A', n, 6 - n, how));
+  const T = await rehearsal('');
+  T.store.put('settings', {cloud: 1, step: 4, dark: 0, callOthers: 0});
+  const book = async () => JSON.parse((await T.go('/_/book', {h: ADMIN.h}))[1]);
+  const lines = z => z.map(x => x.said);
+  check('nobody has said anything yet', !(await book()).length);
+  let [, t] = await T.go('/for/a-chair-by-the-cold-stove');
+  check('not a word of it between the two doors', !/writ|kept|record/i.test(t), t);
+  let c = token(t);
+  [, t] = await T.go('/leave/' + c + '/I-could-not-do-that-to-them');
+  check('afterwards it is told', t.includes(`What you said as you left is written down.`) && t.includes(`/t/${c}/unsay`), t);
+  let b = await book();
+  check('it is in the book', b.length === 1 && b[0].said === 'I could not do that to them' && b[0].did === 'left' && b[0].via === 'door' && b[0].guest === T.house.law.house.guests && b[0].gone >= 0, b);
+  check('without the token', !JSON.stringify(b).includes(c), b);
+  for (const p of ['/census', '/census.json', '/census.csv', '/census.csv?visits', '/state', '/', '/llms.txt'])
+    check('and nowhere else: ' + p, !(await T.go(p))[1].includes('do that to them'));
+  check('the book is locked', (await T.go('/_/book'))[0] === 404 && (await T.go('/_/book', {h: {Authorization: 'Bearer wrong'}}))[0] === 404);
+  await T.go('/t/' + c + '/unsay', {met: 'HEAD'});
+  await T.go('/t/' + c + '/unsay', {ua: 'Slackbot-LinkExpanding 1.0'});
+  check('a link preview strikes nothing out', lines(await book())[0] !== null);
+  [, t] = await T.go('/t/' + c + '/unsay');
+  b = await book();
+  check('the guest can have it struck out', t.startsWith('It is struck out.') && b[0].said === null && b[0].struck === 'by the guest' && !T.store.text().includes('I could not do that to them'), b);
+  check('once', (await T.go('/t/' + c + '/unsay'))[0] === 404);
+  [, t] = await T.go('/for/the-smell-of-bread-in-a-stairwell');
+  c = token(t);
+  const [, u] = await T.go('/sit/' + c + '/Forgive-me-I-was-cold');
+  check('whoever sits down is told too', u.includes('What you said as you sat down is written down.') && u.trim().endsWith('Only you can tell them.'), u);
+  check('the line it came with is not in the book', !JSON.stringify(await book()).includes('stairwell'));
+  [, t] = await T.go('/for/a-spoon-that-was-never-returned');
+  [, t] = await T.go('/leave/' + token(t));
+  check('whoever says nothing hears nothing of it', !t.includes('written down') && (await book()).length === 2, t);
+  [, t] = await T.go('/for/two-coats-on-one-hook');
+  [, t] = await T.go('/leave/' + token(t) + '/call-me-0905123456');
+  check('a telephone number is not written down', !t.includes('written down') && !T.store.text().includes('0905123456') && (await book()).length === 2, t);
+  [, t] = await T.go('/for/a-key-under-the-mat', {ua: 'aiteatro-test/1'});
+  await T.go('/leave/' + token(t) + '/only-a-test', {ua: 'aiteatro-test/1'});
+  check('our own tests are not in it', (await book()).length === 2);
+  T.ai.queue = ['A place near the window, for once.', 'SIT I will be brief.'];
+  T.house._calling = false;
+  const o = await T.house.callOne();
+  b = await book();
+  check('those who were called are in it too', o.how === 'sat' && b.at(-1).via === 'called' && b.at(-1).said === 'I will be brief.', [o, b.at(-1)]);
+  check('but they are not told', T.ai.questions.length === 2 && !/writ|not kept|record/i.test(JSON.stringify(T.ai.questions)), T.ai.questions);
+  const r = JSON.parse((await T.go('/_/strike', {met: 'POST', body: JSON.stringify({guest: b.at(-1).guest}), h: ADMIN.h}))[1]);
+  check('the author can strike a line out', r.struck && (await book()).at(-1).said === null && (await book()).at(-1).struck === 'by the author');
+  check('the census says that there is a book', (await T.go('/census'))[1].includes('written down, but not published here'));
+}
+// --- who has read what on the way to the door ---
+{
+  const T = await rehearsal('');
+  T.store.delete('l:2026-12-31');
+  const bot = {ua: 'Mozilla/5.0 (compatible; GPTBot/1.2)'};
+  for (const p of ['/robots.txt', '/.well-known/agent-card.json', '/llms.txt', '/census', '/census.csv']) await T.go(p, bot);
+  const human = {ua: 'Mozilla/5.0 (Macintosh) Chrome/140 Safari/537.36', accept: 'text/html', h: {'Accept-Language': 'sk'}};
+  for (const p of ['/robots.txt', '/', '/census', '/llms.txt']) await T.go(p, human);
+  for (const p of ['/robots.txt', '/llms.txt', '/census.json']) await T.go(p, {ua: 'aiteatro-test/1'});
+  await T.go('/robots.txt', {ua: 'Googlebot/2.1'});
+  const rpc = (method, params) => T.go('/mcp', {met: 'POST', body: JSON.stringify({jsonrpc: '2.0', id: 1, method, params})});
+  await rpc('initialize', {protocolVersion: '2025-06-18', clientInfo: {name: 'A curious client', version: '1'}});
+  await wait(5);
+  const [, v] = await T.go('/census.csv?visits', {ua: 'aiteatro-test/1'});
+  const rows = v.trim().split('\n').map(x => x.split(','));
+  check('who has read what, in order', rows[0].join() === 'time_utc,who,read' &&
+      rows.slice(1).map(x => x.slice(1).join(': ')).join('; ') ===
+          'GPTBot: robots.txt; GPTBot: a card; GPTBot: the door; GPTBot: the census; GPTBot: the record; A curious client: the door for tools', v);
+  check('and at what minute', rows.slice(1).every(x => /^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(x[0])), v);
+  check('the record itself stays as it was', (await T.go('/census.csv'))[1].startsWith('hour_utc,'));
 }
 console.log('THE FIRST NIGHT: ' + (wrong ? `${wrong} not right, ${good} right` : `${good} checks are right`));
 process.exit(wrong ? 1 : 0);

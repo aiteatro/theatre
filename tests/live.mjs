@@ -60,6 +60,8 @@ async function cards() {
   const [s, t] = await get('/census', BROWSER);
   check('the census for people', s === 200 && t.startsWith('<!doctype html>'));
   const [, csv] = await get('/census.csv');
+  const [, visits] = await get('/census.csv?visits');
+  check('who has read what', visits.startsWith('time_utc,who,read\n'), visits.slice(0, 80));
   check('twenty columns', csv.trim().split('\n').every(x => x.split(',').length === 20), csv.split('\n')[0]);
 }
 async function tools() {
@@ -80,7 +82,11 @@ async function map() {
   check('the map of the site', s === 200 && has('/census<') && has('/llms.txt<') && both, t.slice(0, 300));
 }
 async function locks() {
-  for (const path of ['/minds/S/00.bin', '/_/state']) {
+  const [s, t] = await get('/t/00000000/unsay');
+  check('nothing to strike out', s === 404 && t.includes('nothing to strike out'), t);
+  const [, d] = await get('/llms.txt');
+  check('the door says what is written down', d.includes('and written down.') || d.includes('dark tonight'), d);
+  for (const path of ['/minds/S/00.bin', '/_/state', '/_/book']) {
     const [s] = await get(path);
     check(path + ' is locked', s === 404, s);
   }
