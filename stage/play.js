@@ -398,13 +398,11 @@ class Play {
           (o ? ' It has been here for ' + o + '.' : '') + ')'
     };
   }
-  // the words stand on the side where the chair stands; their colour tells which light pointed at it
-  pair(a, b, kA = 0, kB = 0) {
-    const st = this.o.st;
+  // the words stand under the lamp whose light found the guest, in its colour
+  pair(a, b) {
     return {
       two: [a, b].map(h => h ? h.text || '(not repeated)' : '(nobody)'),
-      under: [a, b].map(h => h ? this.cameFrom(h) : ''),
-      swap: st[kB].x < st[kA].x - .05
+      under: [a, b].map(h => h ? this.cameFrom(h) : '')
     };
   }
   async someoneKnocks() {
@@ -459,8 +457,8 @@ class Play {
   }
   lightTo(kA, kB) {
     const st = this.o.st;
-    const n = {x: 0, y: .95, z: -.28, r: 1.02};
-    const spot = k => ({x: st[k].x, y: .74, z: st[k].z, r: .98});
+    const n = {x: 0, y: .95, z: -.28, r: 1.02, w: .6};
+    const spot = k => ({x: st[k].x, y: .74, z: st[k].z, r: .98, k});
     return {A: [n, spot(kA)], B: [n, spot(kB)]};
   }
   circles() {
@@ -591,7 +589,7 @@ class Play {
   async point(iA, iB, v, z) {
     const h = this.newcomer && this.newcomer[0].guest;
     if (v && (v.A || v.B) && h)
-      this.sl.say([this.speech(h), {d: '(Each light looks for the one who is most like it.)'}]);
+      this.sl.say([this.speech(h), {d: '(Each light looks for the one who is most like the newcomer.)'}]);
     await this.hesitate(v, iA, iB);
     this._hesitating = null;
     const sA = this.seats.A[iA];
@@ -632,7 +630,7 @@ class Play {
       const st = this.o.st;
       const where = (l, t) => {
         const k = this.whereSits(l, t.guest.id);
-        return k < 0 ? [] : [{x: st[k].x, y: .74, z: st[k].z, r: .98}];
+        return k < 0 ? [] : [{x: st[k].x, y: .74, z: st[k].z, r: .98, k}];
       };
       const c = this.lightTo(iA, iB);
       if (z) {
@@ -655,7 +653,7 @@ class Play {
             ')'
       },
       {
-        ...this.pair(sA && sA.guest, sB && sB.guest, iA, iB),
+        ...this.pair(sA && sA.guest, sB && sB.guest),
         ...(z ? {under: z.map(x => x ? 'would be gone' : 'would still be here')} : {})
       }
     ]);
@@ -669,7 +667,34 @@ class Play {
     await this.getUp(who, 0, 1300);
     for (const t of who) t.held = false;
   }
-  async sitDown(z) {
+  // the longer somebody has been sitting here, the longer the chair stays empty after them
+  emptiness(gone) {
+    const s = Math.max(0, ...gone.filter(Boolean).map(h => Date.now() / 1000 + (this.shift || 0) - (h.since || Infinity)));
+    return (900 + Math.min(6000, 850 * Math.log2(1 + s / 60))) * (this.haste ? .5 : 1);
+  }
+  /* The minds have agreed, and the house has put the cold room in order after the warm one (law.js, even). The
+     cold light goes out, and when it comes back, whoever sits in both lights sits on the same chair in both */
+  async even(order) {
+    this.sl.say([{d: '(The two agree. In one light, some change places.)'}]);
+    await this.wait(1500);
+    await this.lamp(1, 0, 900);
+    const who = Object.fromEntries(this.seats.B.filter(Boolean).map(t => [t.guest.id, t]));
+    order.forEach((id, k) => {
+      const t = this.seats.B[k] = who[id] || null;
+      if (!t || t.seat === k) return;
+      const m = this.place(k);
+      t.x = m.x;
+      t.z = m.z;
+      t.seat = k;
+      this.touch(t);
+    });
+    await this.wait(700);
+    this.snd.beat(this.difference() / 6);
+    await this.lamp(1, this.covered[1] ? 0 : 1, 1200);
+    await this.wait(1300);
+  }
+  // order: who sits where in the cold light from now on, when agreement has moved somebody
+  async sitDown(z, order) {
     const {A: iA, B: iB} = this.chosen;
     this.chosen = null;
     const [to, nb] = this.newcomer;
@@ -677,7 +702,8 @@ class Play {
     const ob = this.seats.B[iB];
     const empty = !oa && !ob;
     const agreed = empty || (oa && ob && oa.guest.id === ob.guest.id);
-    const together = agreed && iA === iB;
+    const oneChair = agreed && iA === iB;
+    const together = oneChair || (agreed && !!order);
     const others = !agreed && iA === iB && oa && ob;
     if (!empty) {
       z = z || [false, false];
@@ -694,7 +720,7 @@ class Play {
                            z[0] || z[1] ? '. One is gone.)' :
                                           '. Neither is gone.)')
                 },
-                {...this.pair(oa && oa.guest, ob && ob.guest, iA, iB), goneEach: z, under: null}
+                {...this.pair(oa && oa.guest, ob && ob.guest), goneEach: z, under: null}
               ]);
     }
     const sv = this.narrow(null, 2400);
@@ -731,11 +757,15 @@ class Play {
       await Promise.all([a, on(d, true)]);
     };
     await Promise.all(
-        [...(together   ? [out([oa, ob], iA)] :
+        [...(oneChair   ? [out([oa, ob], iA)] :
                  others ? [pair()] :
                           [out([oa], iA), out([ob], iB)]),
          sv]);
-    await this.wait(900);
+    if (!empty && (z[0] || z[1])) {
+      this.sl.say([]);
+      await this.wait(this.emptiness([z[0] && oa && oa.guest, z[1] && ob && ob.guest]));
+    } else await this.wait(900);
+    if (order) await this.even(order);
     if (together) {
       this.sl.say([{d: '(Sits down.)'}]);
       await inside([to, nb], iA);

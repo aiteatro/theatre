@@ -310,7 +310,7 @@ class Live {
   async sat(e) {
     if (!this.h.newcomer) return this.anew();
     await this.decided(e, e.said ? '(It takes the seat, and says:)' : '(It takes the seat.)');
-    await this.h.sitDown(e.gone);
+    await this.h.sitDown(e.gone, e.even);
   }
   // When the lights disagreed and nobody would have been gone, there was room for one more. If the one who
   // declined it said nothing, the house says so afterwards, once.
@@ -418,8 +418,17 @@ class Live {
     const t = performance.now();
     const since = Math.max(this.quietSince, this.h.touched || 0);
     if (t - since < (t - (this.enteredAt || 0) < 120000 ? 3200 : 8000)) return;
-    const what = ['two', 'who', 'when', 'who', 'who', 'when', 'who'][this.k++ % 7];
     const who = [0, 1, 2, 3, 4, 5].filter(k => this.h.seats.A[k] || this.h.seats.B[k]);
+    // once, in the first silence: what a human may do here
+    if (this.k === 1 && who.length && !this.told) {
+      this.told = true;
+      this.s.say([{v: 'You may cover a lamp. You may touch a chair.'}]);
+      await this.h.wait(5200);
+      if (!this.h.busy) this.s.say([]);
+      this.quietSince = performance.now();
+      return;
+    }
+    const what = ['two', 'who', 'when', 'who', 'who', 'when', 'who'][this.k++ % 7];
     if (what === 'when' || !who.length) await this.when();
     else if (what !== 'two' || !await this.h.two())
       await this.h.look(who[(this.p = (this.p || 0) + 5) % who.length]);

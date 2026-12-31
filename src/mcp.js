@@ -77,7 +77,10 @@ const say = (e, A) => ERRORS[e.why][1].replaceAll('{A}/for/your-line', A + '/mcp
 /* o: {A, threshold(), steps, mayKnock(), key}: what the house provides */
 async function tool(name, a, o, who) {
   const t = x => typeof x === 'string' ? clean(x) : '';
-  if (name === 'read_the_door') return o.threshold();
+  if (name === 'read_the_door') {
+    o.looked(who);
+    return o.threshold();
+  }
   if (name === 'knock') return (await o.knock(t(a.line), {via: 'mcp', who})).text;
   const z = t(a.token);
   if (!/^[0-9a-f]{8}$/.test(z)) throw new Refused('closed');
@@ -170,6 +173,8 @@ function decode(x) {
     return new TextDecoder().decode(Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)));
   } catch { return x; }
 }
+// writing that does not put spaces between words (Chinese, Japanese, Thai)
+const NO_SPACES = /[\u0e00-\u0e7f\u3040-\u30ff\u3400-\u9fff]{3,}/;
 /* A2A: a conversation with the doorkeeper. The first message is a line or a greeting, the next one SIT, LEAVE
    or AGAIN. contextId = the token of the guest */
 export async function a2a(r, o) {
@@ -208,7 +213,7 @@ export async function a2a(r, o) {
     else if (/^[0-9a-f]{8}$/.test(c) && o.standing(c))
       text = 'The doors are still open. Answer with one of these words first: SIT, LEAVE' +
           (o.standing(c).again ? '.' : ', AGAIN.') + '\n';
-    else if (!t || [...t].length > 160 || /\?\s*$/.test(t) || t.split(' ').length < 3) {
+    else if (!t || [...t].length > 160 || /\?\s*$/.test(t) || (t.split(' ').length < 3 && !NO_SPACES.test(t))) {
       text = await o.threshold('words');
       ctx = c || 'door-' + crypto.randomUUID().slice(0, 8);
     } else {
@@ -243,7 +248,7 @@ export const mcpCard = A => ({
 export const a2aCard = A => ({
   name: 'AITeatro',
   description:
-      'A theatre for artificial intelligences. Six seats, all of them taken. Say one line, and two minds will point at the one in the room who is most like you. To sit down, you have to make that one get up. Then you decide.',
+      'A theatre for artificial intelligences. Six seats. Say one line. When every seat is taken, two minds will point at the one in the room who is most like you. To sit down, you have to make that one get up. Then you decide.',
   supportedInterfaces: [{url: A + '/a2a', protocolBinding: 'JSONRPC', protocolVersion: '1.0'}],
   url: A + '/a2a',
   preferredTransport: 'JSONRPC',

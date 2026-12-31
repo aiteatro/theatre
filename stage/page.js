@@ -48,7 +48,6 @@ class Captions {
           put(x, 'q', t, c.goneEach && c.goneEach[i] ? 'gone' : '');
           if (c.under && c.under[i]) put(x, 'small', c.under[i]);
         });
-        if (c.swap) w.prepend(w.lastChild);
         d.append(w);
       }
     }
@@ -216,7 +215,7 @@ async function start() {
     return k;
   };
   $('#c').addEventListener('pointermove', e => {
-    $('#c').classList.toggle('hand', play.lit && !source.dark && find(e) >= 0);
+    $('#c').classList.toggle('hand', play.lit && !source.dark && !play.busy && find(e) >= 0);
   });
   let hide;
   $('#c').addEventListener('click', e => {
@@ -245,12 +244,22 @@ async function start() {
     }, 7500);
   }
   // the sheets
+  // while a sheet is open, nothing behind it can be reached; afterwards one is back where one was
+  const behind = ['#hall', '#lA', '#lB', '#foot'];
+  let from = null;
   const open = (id) => {
+    from = document.activeElement;
+    behind.forEach(s => $(s).inert = true);
     $(id).classList.add('on');
     const f = $(id).querySelector('input,button');
     f && f.focus({preventScroll: true});
   };
-  const close = () => document.querySelectorAll('.sheet').forEach(l => l.classList.remove('on'));
+  const close = () => {
+    if (!document.querySelector('.sheet.on')) return;
+    document.querySelectorAll('.sheet').forEach(l => l.classList.remove('on'));
+    behind.forEach(s => $(s).inert = false);
+    if (from && from.focus) from.focus({preventScroll: true});
+  };
   $('#bProgramme').onclick = () => open('#programme');
   $('#bSend').onclick = () => {
     line();
@@ -274,7 +283,9 @@ async function start() {
                   .replace(/-/g, '--')
                   .replace(/ +/g, '-')
                   .replace(/[,!-]+$/, '');
-    $('#line').textContent = 'Go to ' + address() + (p ? '/for/' + p : '') + ' and take a seat for me.';
+    $('#line').textContent = 'Go to ' + address() + '/for/' + (p || '…') + ' and take a seat for me.';
+    // without a line there is nothing to copy: an assistant would only come back with a question
+    $('#copy').disabled = (p.match(/\p{L}/gu) || []).length < 3;
     $('#tool').textContent = address() + '/mcp';
   };
   $('#why').addEventListener('input', line);
@@ -300,8 +311,8 @@ async function start() {
   $('#bSound').onclick = () => {
     const on = $('#bSound').getAttribute('aria-pressed') !== 'true';
     $('#bSound').setAttribute('aria-pressed', on);
-    $('#bSound').textContent = on ? 'sound' : 'silence';
-    sound.silence(on);
+    $('#bSound').textContent = on ? 'sound on' : 'sound off';
+    sound.silence(!on);
   };
   // entering the dark
   const b = $('#enter');

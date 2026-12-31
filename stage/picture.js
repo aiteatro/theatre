@@ -8,6 +8,10 @@ const ss = (a, b, x) => {
   x = x < 0 ? 0 : x > 1 ? 1 : x;
   return x * x * (3 - 2 * x);
 };
+const REACH = {
+  A: [1.75, 1.85, 1.75, 1.35, 1, 1],
+  B: [1.75, 1, 1, 1.35, 1.75, 1.85]
+};
 class Picture {
   // shot: SCENE.shots[..] with W, H; maps: {Ad, Bd, Ai, Bi} Float32Array W*H
   constructor(shot, maps, chairs, lamps) {
@@ -363,6 +367,8 @@ class Picture {
     this.version++;
   }
   // a spotlight: the lamp narrows to the chosen spots (a field of 1/4 size)
+  /* w: how strong the spot is; k: a chair. A lamp hangs on one side and reaches the chairs on the other side with
+     less light, so there it opens more: the chosen chair has to be the brightest place on the stage */
   field(l, points) {
     const L = this.L[l];
     const w = (this.W >> 2) + 2;
@@ -387,7 +393,7 @@ class Picture {
             const cy = (az * bx - ax * bz);
             const cz = (ax * by - ay * bx);
             const d = Math.sqrt(cx * cx + cy * cy + cz * cz) / bl;
-            m = Math.max(m, ss(b.r * 1.6, b.r * .5, d));
+            m = Math.max(m, (b.w || 1) * (b.k === undefined ? 1 : REACH[l][b.k]) * ss(b.r * 1.6, b.r * .5, d));
           }
         }
         F[y * w + x] = m;

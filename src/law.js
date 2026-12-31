@@ -236,6 +236,7 @@ export class Law {
     const out = new Set();
     const thought = Math.round((now - q.since) * 10) / 10;
     this._record(q, 'sat', {thought, spoke: !!aloud});
+    const even = them[0] && them[1] && them[0].id === them[1].id ? this.even(q) : null;
     this.store.put('g:' + h.id, {...h, since: now});
     for (const X of 'AB') {
       const old = this.house[X][q[X]];
@@ -255,8 +256,26 @@ export class Law {
     this.house.lastAt = now;
     this.house.arrived++;
     this.set(null);
-    this.event('sat', {thought, gone, said: aloud});
+    this.event('sat', {thought, gone, said: aloud, ...(even ? {even: [...even]} : {})});
     return {ticket, them, gone};
+  }
+  /* When the minds disagree, the newcomer sits down on two different chairs and the rooms begin to differ. When
+     they agree, the cold room is put in order after the warm one: whoever sits in both sits on the same chair in
+     both. Whom the minds point at does not depend on the chairs, so this changes no decision; but the stage then
+     shows only what really divides the two rooms. Returns the new order of the cold room, or null if nothing has
+     moved */
+  even(q) {
+    const {A, B} = this.house;
+    const order = A.map(i => i && B.includes(i) ? i : null);
+    const rest = B.filter(i => i && !A.includes(i));
+    for (let k = 0; k < 6; k++)
+      if (!order[k] && A[k]) order[k] = rest.shift() || null;
+    for (let k = 0; k < 6 && rest.length; k++)
+      if (!order[k]) order[k] = rest.shift();
+    if (order.every((i, k) => i === B[k])) return null;
+    this.house.B = order;
+    q.B = order.indexOf(A[q.A]);
+    return order;
   }
   // no longer sits in any light: its line and everything the minds had from it is gone, at once and
   // everywhere

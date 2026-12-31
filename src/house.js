@@ -30,6 +30,9 @@ const NEURONS_PER_CALL = 20;
 // without viewers
 const PAUSE = [150, 1200];
 const ALONE = 7200;
+// while a chair is empty nobody has to get up, and the play has not really begun: the house calls six times as
+// often, at most once a minute. If nobody wants to sit down, the pauses grow as the allowance shrinks
+const EMPTY_CHAIR = [60, 1200];
 // so many calls are saved for the opening: its first hour still draws on the allowance of the old day
 const FIRST_HOUR = 20;
 const KNOCKS = [15, 600];  // at most fifteen lines read from one address in ten minutes
@@ -158,7 +161,7 @@ export class House extends DurableObject {
   watching() { return this.ctx.getWebSockets('viewer').filter(w => w.deserializeAttachment?.()?.looks).length; }
   // how long the silence between two calls should be; null = not today any more. What is left of both
   // allowances is spread over the rest of the day: even if somebody leaves the page open from the morning on,
-  // there will still be someone to come in the evening. An empty chair is called for as if somebody were
+  // there will still be someone to come in the evening. An empty chair is called for soon, even when nobody is
   // watching
   pause() {
     const d = this.day();
@@ -169,7 +172,8 @@ export class House extends DurableObject {
         (NEURONS - d.neurons) / Math.max(5, this.kv.get('neuronsPerCall') || NEURONS_PER_CALL));
     if (this.firstNight > t && this.firstNight < t + end) more -= FIRST_HOUR;
     if (more < 1 || d.gbs > CAP) return null;
-    return this.viewers() || this.law.free() ? Math.min(PAUSE[1], Math.max(PAUSE[0], end / more)) : ALONE;
+    if (this.law.free()) return Math.min(EMPTY_CHAIR[1], Math.max(EMPTY_CHAIR[0], end / more / 6));
+    return this.viewers() ? Math.min(PAUSE[1], Math.max(PAUSE[0], end / more)) : ALONE;
   }
   // Calling is a crutch. Whoever comes without being called puts the next call off by a whole pause: the more of
   // them come, the less the house calls. As long as a chair is empty, it goes on calling
@@ -380,6 +384,7 @@ export class House extends DurableObject {
         key: this.key,
         steps: K,
         who: m => m ? name(m) : ua,
+        looked: who => ua && this.doorNow(who),
         threshold: () => this.here() ?
             S.threshold(A, this.law.free(), this.law.howMany(), how, this.law.called(), this.watching()) :
             S.DARK,

@@ -527,6 +527,11 @@ check('what it said is not kept', !disk().includes('somebody else'));
       x.tools.map(t => t.name).join() === 'read_the_door,knock,sit_down,leave,say_it_again' &&
           x.tools.every(t => t.inputSchema.type === 'object') && x.resultType === 'complete',
       x);
+  const read = house.register.s.o['Test client'] || 0;
+  await fresh('tools/call', {name: 'read_the_door', arguments: {}});
+  await fresh('tools/list');
+  check('MCP: whoever reads the door with the tool is a reader', house.register.s.o['Test client'] === read + 1,
+      house.register.s.o);
   x = R(await old(
             'initialize',
             {protocolVersion: '2025-06-18', capabilities: {}, clientInfo: {name: 'x', version: '1'}}))
@@ -626,6 +631,9 @@ check('what it said is not kept', !disk().includes('somebody else'));
   check(
       'A2A: it leaves',
       m.parts[0].text.startsWith('You left.') && house.law.happened.at(-1).said === 'Not like this.', m);
+  m = await p('窗外的雨停了,没有人回来', 'door-1');
+  check('A2A: a line in writing without spaces knocks too', /^[0-9a-f]{8}$/.test(m.contextId), m);
+  await p('LEAVE.', m.contextId);
   const s =
       JSON.parse((await go('/a2a', {
             met: 'POST',

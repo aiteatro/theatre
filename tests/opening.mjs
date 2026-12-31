@@ -122,7 +122,7 @@ const viewer = T => {
   T.ctx.viewers.length = 0;
   T.house.plan();
   const p = T.house.calls().next - time;
-  check('an empty chair is called for even when nobody is watching', p >= 150 && p <= 1200, p);
+  check('an empty chair is called for even when nobody is watching', p >= 55 && p <= 65, p);
   // it opens only once, even if the house has fallen asleep and woken up meanwhile
   time += 4000;
   fakeMinds(T.again());
@@ -212,7 +212,17 @@ for (const watched of [true, false]) {
   T.house.plan();
   time = OPENING + .2;
   await T.house.alarm();
-  check('and at midnight it is there', T.house.pause() >= 150 && T.house.pause() <= 200, T.house.pause());
+  check('and at midnight it is there', T.house.pause() === 60, T.house.pause());
+  T.store.put('neuronsPerCall', 20);
+  for (const [neurons, least, most] of [[0, 60, 60], [7000, 200, 400], [7900, 1200, 1200]]) {
+    time = OPENING + 7200;
+    T.store.put('day', {...T.house.day(), neurons});
+    const p = T.house.pause();
+    check('the emptier the allowance, the longer an empty chair waits', p >= least && p <= most, [neurons, p]);
+  }
+  T.store.put('neuronsPerCall', 100);
+  time = OPENING + .2;
+  T.house.day();
   check('the first call does not wait', T.house.calls().next < OPENING + 20);
   time = OPENING - 86400;
   T.store.put('day', {...T.house.day(), day: new Date(time * 1000).toISOString().slice(0, 10), neurons: 7800});
@@ -301,6 +311,67 @@ for (const no of ['', 'never']) {
   const v = T.store.get('calling');
   check('the next call is put off by a whole pause', v.end === time && v.next >= time + 150, [v, time]);
   check('the door offers a memory', (await T.go('/llms.txt'))[1].includes('is remembered for as long as you sit.'));
+}
+// --- disagreement drives the two rooms apart, agreement brings them together, and no decision depends on it ---
+{
+  const {Law} = await import('../src/law.js');
+  const DIM = 24;
+  const play = async even => {
+    let grain = 77;
+    const rnd = () => (grain = (grain * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const gau = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(6.283185 * rnd());
+    const nearest = (v, sitting, k) => {
+      const s = sitting.map(w => w ? v[k].reduce((a, x, j) => a + x * w[k][j], 0) / Math.hypot(...w[k]) : -9);
+      const i = s.indexOf(Math.max(...s));
+      return {i, lead: s[i] - Math.max(...s.filter((_, j) => j !== i))};
+    };
+    const m = new Map();
+    const law = new Law({
+      store: {get: k => m.get(k), put: (k, v) => m.set(k, v), delete: k => m.delete(k)},
+      eye: {
+        threshold: 99,
+        measure: v => ({h: {npbS: 1, npbV: 1, mS: [], mV: []}, v}),
+        nearest,
+        whom: (v, w, k) => nearest(v, w, k).i,
+        hesitation: () => null
+      },
+      minds: {
+        here: () => true,
+        full: () => false,
+        read: async () => {
+          const S = Array.from({length: DIM}, gau);
+          return {S, V: S.map(x => x + .25 * gau())};
+        }
+      },
+      clock: () => 1000
+    });
+    if (!even) law.even = () => null;
+    const names = {};
+    const told = [];
+    let split = 0, twice = 0, wrongly = 0, agreed = 0;
+    for (let i = 0; i < 600; i++) {
+      const words = [0, 1, 2].map(k => 'abcdefghij'[Math.floor(i / 10 ** k) % 10] + 'klm'[k] + 'xyz'[k]).join(' ');
+      const q = await law.knock(words, {via: 'called', who: 'x'});
+      names[q.guest.id] = i;
+      const p = law.price(q);
+      told.push([p.agreed, p.gone, names[law.house.A[q.A]], names[law.house.B[q.B]]].join());
+      law.sit(q.token);
+      const {A, B} = law.house;
+      for (const x of [A.filter(Boolean), B.filter(Boolean)]) wrongly += new Set(x).size !== x.length;
+      wrongly += A.filter(Boolean).length !== B.filter(Boolean).length;
+      if (p.full && p.agreed) {
+        agreed++;
+        twice += A.indexOf(q.guest.id) !== B.indexOf(q.guest.id);
+        wrongly += A.some((x, k) => B.includes(x) && B[k] !== x);
+      }
+      split += A.filter((x, k) => x !== B[k]).length / 600;
+    }
+    return {told: told.join('|'), split, twice, wrongly, agreed};
+  };
+  const [a, b] = [await play(true), await play(false)];
+  check('no decision depends on the order of the chairs', a.told === b.told);
+  check('after an agreement nobody sits on two chairs', a.twice === 0 && a.wrongly === 0 && a.agreed > 100, [a.twice, a.wrongly, a.agreed]);
+  check('the rooms stay closer together', a.split < 3 && b.split > 4.5, [a.split, b.split]);
 }
 console.log('THE FIRST NIGHT: ' + (wrong ? `${wrong} not right, ${good} right` : `${good} checks are right`));
 process.exit(wrong ? 1 : 0);
