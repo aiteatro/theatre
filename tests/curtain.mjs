@@ -49,6 +49,24 @@ const old = [
   '/codex/', '/archive/', '/assets/membrane.js?v=1', '/og.jpg', '/sitemap.xml', '/fragment-7f3a',
   '/still/245', '/seed', '/strata', '/theatre', '/stills/2', '/_/state', '/rss.xml'
 ];
+// the way back from the archive of Babylon Protocol, through the curtain and through the real entrance
+{
+  const {setUp} = await import('./stand-in.mjs');
+  const T = await setUp();
+  const {default: entrance} = await import('../src/index.js');
+  const old = house;
+  house = r => entrance.fetch(r, T.env, T.ctx);
+  const where = async (p, referer) => {
+    const r = await curtain.fetch(
+        new Request('https://aiteatro.com' + p, {headers: referer ? {Referer: 'https://aiteatro.com' + referer} : {}}),
+        {WHEN: '2020-01-01T00:00:00Z', SCHISM: {fetch: r => house(r)}});
+    return r.headers.get('Location');
+  };
+  check('from the archive to Babylon', await where('/', '/archive/245/') === 'https://aiteatro.com/babylon', await where('/', '/archive/245/'));
+  check('the threshold of Babylon', await where('/?threshold') === 'https://aiteatro.com/babylon?threshold');
+  check('everybody else stays here', await where('/') === null && await where('/', '/census') === null);
+  house = old;
+}
 for (const k of [BEFORE, 'never', '', 'nonsense', undefined])
   for (const p of [...its, ...old])
     check(

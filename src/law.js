@@ -330,6 +330,13 @@ export class Law {
     const l = s && s.ticket && this.store.get('t:' + s.ticket);
     if (l) this.store.put('t:' + s.ticket, {...l, shownOut: this.time()});
     for (const X of 'AB') this.house[X] = this.house[X].map(i => i === id ? (was = true, null) : i);
+    // whoever sat in one light only leaves an empty chair in that light alone. Somebody whom only the other light
+    // sees sits down on it, otherwise the door would promise an empty seat and a guest would be gone for it
+    for (const [X, Y] of [['A', 'B'], ['B', 'A']]) {
+      const k = this.house[X].indexOf(null);
+      const one = this.house[Y].find(i => i && !this.house[X].includes(i));
+      if (k >= 0 && one && !this.house[Y].includes(null)) this.house[X][k] = one;
+    }
     if (was) {
       this.forget(id);
       this.set(null);

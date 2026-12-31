@@ -20,7 +20,9 @@ class Captions {
   }
   say(parts) {
     const s = this.p;
+    clearTimeout(this.soon);
     if (s) {
+      s.classList.add('off');
       s.classList.remove('on');
       setTimeout(() => s.remove(), 950);
     }
@@ -52,7 +54,7 @@ class Captions {
     }
     this.e.append(d);
     void d.offsetWidth;
-    setTimeout(() => d.classList.add('on'), s ? 420 : 30);
+    this.soon = setTimeout(() => d.classList.add('on'), s ? 420 : 30);
     this.p = d;
   }
 }

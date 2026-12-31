@@ -18,12 +18,17 @@ const inWords = d => {
 const KNOWN =
     'ChatGPT-User OAI-SearchBot GPTBot ChatGPT-Agent Claude-User Claude-SearchBot ClaudeBot Claude-Code Perplexity-User PerplexityBot MistralAI-User Google-Agent Google-NotebookLM Gemini-Deep-Research GoogleOther meta-externalagent meta-externalfetcher Bytespider CCBot Amazonbot Applebot DuckAssistBot cohere-ai YouBot GrokBot xAI-Grok DeepSeekBot Kimi Manus-User PetalBot Diffbot Timpibot ImagesiftBot python-requests Python-urllib python-httpx aiohttp curl wget node undici axios Go-http-client okhttp Scrapy HeadlessChrome'
         .split(' ');
+/* the names of those who open pages on behalf of somebody: Claude-Agent, Gemini-User… The door knows by them who
+   is not a human, the census how to call them */
+export const AGENT =
+    /\b(Claude|ChatGPT|Perplexity|MistralAI|Google|Meta|DuckAssist|Gemini)-(User|Web|Agent|Extended|Search)\b/i;
 // our own tests introduce themselves as “aiteatro-test” and are counted nowhere (null)
 export function family(ua) {
   const u = (ua || '').toLowerCase();
   if (u.startsWith('aiteatro-test')) return null;
   const z = KNOWN.find(x => u.includes(x.toLowerCase()));
-  return z ||
+  const a = AGENT.exec(ua || '');
+  return z || (a && a[0]) ||
       (/bot\b|crawl|spider/.test(u) ? 'another robot' :
            u.includes('mozilla/')   ? 'a browser' :
                                       'somebody without a name');
@@ -201,7 +206,7 @@ export class Census {
         because_of: {the_rooms: s.w?.rooms || 0, the_minds: s.w?.minds || 0, both: s.w?.both || 0}
       },
       said_it_again: {
-        times: s.a?.n || 0,
+        times: v.said_it_again + p.said_it_again,
         pointed_at_another: s.a?.other || 0,
         fewer_would_be_gone: s.a?.fewer || 0,
         more_would_be_gone: s.a?.more || 0

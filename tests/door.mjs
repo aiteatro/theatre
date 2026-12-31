@@ -788,6 +788,19 @@ check(
           hh.startsWith('<!doctype html>') && hh.includes('<h2>The two minds</h2>') &&
           csv.split('\n').length > 50,
       txt.slice(0, 900));
+  {
+    const {human} = await import('../src/door.js');
+    const {family} = await import('../src/census.js');
+    const q = ua => new Request('https://x/', {headers: {'User-Agent': ua, Accept: 'text/html', 'Accept-Language': 'en'}});
+    for (const n of ['Claude-Agent', 'Gemini-User', 'ChatGPT-User'])
+      check(
+          'whom the door knows, the census knows too: ' + n,
+          !human(q(`Mozilla/5.0 (compatible; ${n}/1.0) Chrome/159`)) &&
+              family(`Mozilla/5.0 (compatible; ${n}/1.0) Chrome/159`) === n);
+    const S = await import('../src/words.js');
+    for (const [t, x] of [['I want to sit here in 2027', true], ['call me 0905123456', false], ['my pin is 4821', false], ['room 20271', false]])
+      check('a year may be said aloud, a number may not: ' + t, S.judgeLine(t).aloud === x);
+  }
   check(
       'the census knows what the second word has changed',
       sc.said_it_again.times >= 2 && sc.said_it_again.pointed_at_another <= sc.said_it_again.times &&

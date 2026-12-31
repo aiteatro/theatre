@@ -1,6 +1,7 @@
 // AITeatro · door.js · The threshold of the house. A human sees the stage; an agent reads the text and opens
 // the doors with plain addresses.
 import * as S from './words.js';
+import {AGENT} from './census.js';
 export const ACTS = /^\/(for|sit|leave|again)(\/|$)/;
 // A browser gets the stage (with the same text inside it), everybody else gets the text at once. A real
 // browser always says which language its human speaks; a reader that only pretends to be one usually does
@@ -10,8 +11,7 @@ export function human(r) {
   return (r.headers.get('Accept') || '').includes('text/html') && ua.includes('Mozilla/') &&
       (!['', '*'].includes((r.headers.get('Accept-Language') || '').trim()) ||
        r.headers.has('Sec-Fetch-Dest')) &&
-      !/bot\b|crawl|spider|fetch|\b(Claude|ChatGPT|Perplexity|MistralAI|Google|Meta|DuckAssist|Gemini)-(User|Web|Agent|Extended|Search)|python|curl|node/i
-           .test(ua);
+      !/bot\b|crawl|spider|fetch|python|curl|node/i.test(ua) && !AGENT.test(ua);
 }
 // link previews in messages and search engines: they look, they do not knock
 export const passerBy = r =>

@@ -33,6 +33,16 @@ const CSP = h =>
     h + ' wss://' + new URL(HOME).host +
     '; base-uri \'none\'; form-action \'none\'; frame-ancestors \'self\' https://aiteatro.com https://www.aiteatro.com';
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+/* The pages of Babylon Protocol call their front page “/”. Since the curtain went up this play stands there and
+   Babylon is at /babylon: whoever comes from its archive, or asks for its threshold, goes on to it. */
+function toBabylon(r, u) {
+  if (!/^(www\.)?aiteatro\.com$/.test(u.hostname)) return false;
+  if (u.searchParams.has('threshold')) return true;
+  try {
+    const o = new URL(r.headers.get('Referer') || '');
+    return o.hostname === u.hostname && /^\/(archive|codex|fragment-|still|strata|babylon)/.test(o.pathname);
+  } catch { return false; }
+}
 let skeleton = null;
 const PREVIEWS =
     '</llms.txt>; rel="alternate"; type="text/plain", </.well-known/ai-catalog.json>; rel="service-desc"; type="application/json"';
@@ -108,6 +118,11 @@ export default {
     // usually Cloudflare serves these itself; they get here only through the curtain
     if (c.startsWith('/s/')) return env.ASSETS.fetch(r.url);
     if (c === '/favicon.ico') return new Response(null, {status: 204});
+    if (c === '/' && toBabylon(r, u))
+      return new Response(null, {
+        status: 302,
+        headers: {Location: A + '/babylon' + u.search, 'Cache-Control': 'no-store', Vary: 'Referer'}
+      });
     if (c === '/' || c === '/index.html') {
       if (human(r) || passerBy(r)) return stage(r, env, {});
       return text(

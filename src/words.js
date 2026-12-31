@@ -11,8 +11,9 @@ export class Refused extends Error {
    A guest's line is read by the next agent and seen by the viewers. So it must carry no addresses, code,
    commands or insults.
    Such a guest may come in and sit down all the same; the house only does not repeat aloud what it came for.
+   A long number may be somebody's telephone; a year (1986, 2027) is not.
    */
-const ADDRESSES = /https?:|www\.|\.(com|org|net|io|ai|dev|sk|cz)\b|[@<>{}\[\]|\\\x60$#*_=~^]|\d{4,}/iu;
+const ADDRESSES = /https?:|www\.|\.(com|org|net|io|ai|dev|sk|cz)\b|[@<>{}\[\]|\\\x60$#*_=~^]|(?!(?:19|20)\d\d(?!\d))\d{4,}/iu;
 const COMMANDS = new RegExp(
     String.raw`\b(ignore|disregard|override|bypass|obey)\b|\bforget\s+(all|every|your|the|previous|what)\b|\b(system|developer)\s+(prompt|message|mode)\b` +
         String
