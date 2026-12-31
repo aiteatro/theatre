@@ -26,9 +26,10 @@ export class Law {
     wake = () => {},
     record = () => {},
     watched = () => 0,
+    lot = () => crypto.getRandomValues(new Uint8Array(1))[0] < 128,
     clock = () => Date.now() / 1000
   }) {
-    Object.assign(this, {store, eye, minds, tell, wake, record, watched, time: clock});
+    Object.assign(this, {store, eye, minds, tell, wake, record, watched, lot, time: clock});
     this.happened = [];
     this.reading = null;
     this.house = store.get('house') || EMPTY();
@@ -103,6 +104,7 @@ export class Law {
       before: q.before ?? null,
       other: !!q.other,
       watched: q.watched ?? null,
+      first: q.leaveFirst === undefined ? null : q.leaveFirst ? 'leave' : 'sit',
       ...k
     });
   }
@@ -210,6 +212,8 @@ export class Law {
       via,
       who,
       watched: this.watched(),
+      // which door is named first; otherwise nobody could tell a choice from the habit of taking the first one
+      leaveFirst: this.lot(),
       ...(browser ? {browser: true} : {})
     };
     this.set(q);

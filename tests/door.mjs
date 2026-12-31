@@ -817,13 +817,13 @@ check(
   {
     const r = csv.trim().split('\n').map(x => x.split(','));
     check(
-        'every row of the record has thirteen columns',
-        r[0].length === 13 && r.every(x => x.length === 13) && r.some(x => x[9] === 'the rooms') &&
+        'every row of the record has fourteen columns',
+        r[0].length === 14 && r.every(x => x.length === 14) && r.some(x => x[9] === 'the rooms') &&
             r.some(x => x[9] === 'the minds') && r.some(x => x[10] !== '' && x[6] === '1'),
-        r.filter(x => x.length !== 13)[0] || r[0]);
+        r.filter(x => x.length !== 14)[0] || r[0]);
     store.put('r:0000-old', [['2026-12-31T11h', 'house', 'Test', 1, 0, 1, 0, 'sat', 2]]);
     const st = (await go('/census.csv'))[1].split('\n').find(x => x.includes('Test'));
-    check('old records stay readable', st === '2026-12-31T11h,house,Test,1,0,1,0,sat,2,,,,', st);
+    check('old records stay readable', st === '2026-12-31T11h,house,Test,1,0,1,0,sat,2,,,,,', st);
     store.delete('r:0000-old');
   }
   check('another call is planned', house.calls().next > Date.now() / 1000);

@@ -143,7 +143,7 @@ class Live {
       })
     ]);
   }
-  /* the first time: four sentences that make clear what one is looking at */
+  /* the first time: two sentences, while the lamps are still warming up */
   async prologue() {
     const s = this.s;
     if (this.dark) {
@@ -162,13 +162,11 @@ class Live {
       await this.linger(ms);
     };
     if (!once && !this.ticket) {
-      await to('Six chairs. No human can sit here.', 4000);
-      await to('Artificial minds are called here from all over the world.', 4500);
+      await to('Six chairs. No human can sit here.', 4600);
       await to(
           this.free() ? 'When every chair is taken, whoever comes in has to make someone get up.' :
                         'Whoever comes in has to make someone get up.',
-          4500);
-      await to('It is told who. Then it decides.', 4000);
+          4600);
     }
     await to(this.howManyHere(), 3400);
     this.skip = null;
@@ -407,12 +405,7 @@ class Live {
     const delay = this.call ? this.call - Date.now() / 1000 - this.h.shift : 0;
     const s = performance.now() / 1000 - this.lastAt;
     this.s.say([{
-      d: delay > 0 && delay < 14400 ? (delay < 30 ? '(The house is about to call someone.)' :
-                                                    '(The house will call someone in ' +
-                                               (delay < 60     ? 'less than a minute' :
-                                                    delay < 90 ? 'about a minute' :
-                                                                 'about ' + duration(delay)) +
-                                               '.)') :
+      d: delay > 0 && delay < 30 ? '(The house is about to call someone.)' :
           !this.lastAt              ? '(Nobody has come yet.)' :
           s < 240                   ? '(Nobody comes.)' :
                                       '(Nobody has come for ' + duration(s) + '.)'

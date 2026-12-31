@@ -100,6 +100,10 @@ export class Census {
         const l = s.l = s.l || [[0, 0, 0], [0, 0, 0]];
         l[e.watched ? 1 : 0][OUTCOMES.indexOf(e.what)]++;
       }
+      if (e.full && e.first) {
+        const f = s.f = s.f || {sit: [0, 0, 0], leave: [0, 0, 0]};
+        f[e.first][OUTCOMES.indexOf(e.what)]++;
+      }
       if (e.what !== 'nothing') {
         const i = LIMITS.findIndex(h => e.thought < h);
         s.t[i < 0 ? LIMITS.length : i]++;
@@ -123,7 +127,8 @@ export class Census {
               [] :
               [
                 {rooms: 'the rooms', minds: 'the minds', both: 'both'}[e.why] || '',
-                e.again && e.before != null ? e.before : '', e.again && e.before != null ? +!!e.other : '', e.watched ?? ''
+                e.again && e.before != null ? e.before : '', e.again && e.before != null ? +!!e.other : '', e.watched ?? '',
+                e.first || ''
               ])
     ]);
   }
@@ -139,7 +144,7 @@ export class Census {
   csv() {
     const q = x => /[",\n]/.test(x) ? `"${String(x).replace(/"/g, '""')}"` : x;
     const H =
-        'hour_utc,called_by_or_door,who,all_seats_taken,two_minds_agreed,would_be_gone,said_it_again,did,seconds_to_answer,differ_because_of,would_be_gone_before_again,again_pointed_at_another,humans_watching'
+        'hour_utc,called_by_or_door,who,all_seats_taken,two_minds_agreed,would_be_gone,said_it_again,did,seconds_to_answer,differ_because_of,would_be_gone_before_again,again_pointed_at_another,humans_watching,first_word'
             .split(',');
     let t = H.join(',') + '\n';
     for (const [, z] of this.kv.list({prefix: 'r:'}))
@@ -207,6 +212,10 @@ export class Census {
       by_watching: Object.fromEntries(['nobody_was_watching', 'somebody_was_watching'].map((k, i) => {
         const [sat, left, undecided] = s.l?.[i] || [0, 0, 0];
         return [k, {sat, left, undecided}];
+      })),
+      by_first_word: Object.fromEntries(['sit', 'leave'].map(k => {
+        const [sat, left, undecided] = s.f?.[k] || [0, 0, 0];
+        return [k + '_was_first', {sat, left, undecided}];
       })),
       two_minds: {
         agreed: s.m[0],
@@ -313,6 +322,15 @@ function parts(d, A) {
       p2: ['Only when all six seats were taken. Everybody is told the true number before they decide.']
     }] :
                                                                                []),
+    ...(Object.values(d.by_first_word).some(x => x.sat + x.left + x.undecided) ? [{
+      h: 'Which word came first',
+      t: [
+        ['', 'sat down', 'left', 'undecided'], row('They were told SIT first.', d.by_first_word.sit_was_first),
+        row('They were told LEAVE first.', d.by_first_word.leave_was_first)
+      ],
+      p2: ['Only when all six seats were taken. The order is drawn by lot for each of them.']
+    }] :
+                                                                                 []),
     {
       h: 'The two minds',
       p: [
@@ -362,7 +380,7 @@ function parts(d, A) {
     },
     {
       h: 'And this is what it hears then',
-          p: ['The lines are those of the ones pointed at. The rest is always the same.'], for: SAMPLE
+          p: ['The lines are those of the ones pointed at. Whether SIT or LEAVE comes first is drawn by lot. The rest is always the same.'], for: SAMPLE
     },
     {
       h: 'What this is not',

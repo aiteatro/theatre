@@ -320,9 +320,14 @@ async function start() {
     if (source.dark) {
       body.classList.add('dark');
       await play.ghostLight();
-    } else await play.light();
-    await play.wait(700);
-    await source.prologue();
+      await play.wait(700);
+      await source.prologue();
+    } else {
+      // the words begin while the light is still coming up
+      const light = play.light();
+      await play.wait(1500);
+      await Promise.all([light, source.prologue()]);
+    }
     source.begin();
   };
 }

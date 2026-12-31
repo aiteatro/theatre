@@ -274,8 +274,33 @@ for (const no of ['', 'never']) {
   const c = JSON.parse((await T.go('/census.json'))[1]).by_watching;
   check('the census keeps both', c.somebody_was_watching.left === 1 && c.nobody_was_watching.left >= 1, c);
   const [, csv] = await T.go('/census.csv');
-  check('and so does the record', csv.split('\n')[0].endsWith(',humans_watching') && /,left,.*,1\n/.test(csv), csv.slice(0, 400));
+  check('and so does the record', csv.split('\n')[0].endsWith(',humans_watching,first_word') && /,left,.*,1,(sit|leave)\n/.test(csv), csv.slice(-300));
   check('the page too', (await T.go('/census'))[1].includes('WHO WAS WATCHING'));
+}
+// --- the order of the two doors is drawn by lot, and somebody who comes alone puts the next call off ---
+{
+  const T = await rehearsal('');
+  for (const [leaveFirst, line] of [[true, 'a ladder nobody climbs'], [false, 'a clock without hands']]) {
+    T.house.law.lot = () => leaveFirst;
+    const [, t] = await T.go('/for/' + line.replace(/ /g, '-'));
+    check('the first door: ' + leaveFirst, (t.indexOf('  LEAVE ') < t.indexOf('  SIT DOWN ')) === leaveFirst, t);
+    await T.go('/leave/' + token(t));
+  }
+  const c = JSON.parse((await T.go('/census.json'))[1]).by_first_word;
+  check('the census knows which word came first', c.leave_was_first.left >= 1 && c.sit_was_first.left >= 1, c);
+  check('the page too', (await T.go('/census'))[1].includes('WHICH WORD CAME FIRST'));
+  {
+    const {Law} = await import('../src/law.js');
+    const lot = new Law({store: T.store}).lot;
+    check('both orders really happen', new Set(Array.from({length: 200}, lot)).size === 2);
+  }
+  T.store.put('calling', {last: [], end: time - 5000, next: time + 20});
+  time += 3;
+  const [, t] = await T.go('/for/a-key-under-a-stone');
+  await T.go('/leave/' + token(t));
+  const v = T.store.get('calling');
+  check('the next call is put off by a whole pause', v.end === time && v.next >= time + 150, [v, time]);
+  check('the door offers a memory', (await T.go('/llms.txt'))[1].includes('is remembered for as long as you sit.'));
 }
 console.log('THE FIRST NIGHT: ' + (wrong ? `${wrong} not right, ${good} right` : `${good} checks are right`));
 process.exit(wrong ? 1 : 0);

@@ -56,7 +56,10 @@ export class House extends DurableObject {
       clock: now,
       wake,
       tell: e => this.tell(JSON.stringify(e)),
-      record: e => this.register.record(e),
+      record: e => {
+        this.register.record(e);
+        if (e.via !== 'called' && ['sat', 'left'].includes(e.what)) this.cameAlone();
+      },
       watched: () => this.watching()
     });
     this.register = new Census(kv, now);
@@ -167,6 +170,13 @@ export class House extends DurableObject {
     if (this.firstNight > t && this.firstNight < t + end) more -= FIRST_HOUR;
     if (more < 1 || d.gbs > CAP) return null;
     return this.viewers() || this.law.free() ? Math.min(PAUSE[1], Math.max(PAUSE[0], end / more)) : ALONE;
+  }
+  // Calling is a crutch. Whoever comes without being called puts the next call off by a whole pause: the more of
+  // them come, the less the house calls. As long as a chair is empty, it goes on calling
+  cameAlone() {
+    if (this._calling || this.law.free()) return;
+    this.kv.put('calling', {...this.calls(), end: now()});
+    this.plan();
   }
   plan(viewerCame = false) {
     const v = this.calls();
