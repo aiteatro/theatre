@@ -54,7 +54,7 @@ for (let i = 0; i < 90 && !ok; i++) {
   }
 }
 if (!ok) end('The address does not answer yet. Try in a while: node tools/manage.mjs state');
-console.log('\nThe house stands and it is dark inside. Testing the minds in the cloud…');
+console.log('\nThe house stands. Testing the minds in the cloud…');
 const {test} = await import('./manage.mjs');
 let step = 0;
 for (const k of [4, 2, 1]) {
