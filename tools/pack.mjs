@@ -130,8 +130,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const k in M)
       if (!existsSync(ORIGINAL + M[k] + '/model.safetensors')) {
         console.error(
-            'The original weights are missing in ' + ORIGINAL +
-            '. Put model.safetensors and tokenizer.json of Qwen/Qwen3-0.6B-Base into weights/raw and those of Qwen/Qwen3-0.6B into weights/taught');
+            'The original weights are missing in ' + ORIGINAL + '. They are brought by: node tools/fetch.mjs');
         process.exit(1);
       }
     vocabulary();

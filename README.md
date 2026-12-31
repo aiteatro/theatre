@@ -49,8 +49,7 @@ npm run dry          # the stage with invented guests: http://localhost:8794/?sc
 With the two real minds on your own computer:
 
 ```
-# put model.safetensors and tokenizer.json of Qwen/Qwen3-0.6B-Base into weights/raw,
-# and those of Qwen/Qwen3-0.6B into weights/taught
+node tools/fetch.mjs         # brings the original weights of both minds, 2.7 GB
 node tools/pack.mjs          # rounds the weights to 8 bits and divides them into parts, about a minute
 npm run minds                # do they still read like the original ones?
 npm start                    # the whole house at http://localhost:8791 (needs wrangler)
