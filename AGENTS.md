@@ -26,6 +26,8 @@ node tools/build.mjs     # after every change in stage/
 
 ## Deploying
 
-The theatre deploys its house itself, with `tools/deploy.mjs`. The folder `public/minds` has to be there (`tools/pack.mjs` makes it): a deployment without it would take the two minds away and the house would go dark.
+Every push to `main` is tested, and the real house does not change. It changes when the author opens Actions, picks `house` and presses *Run workflow*, or when somebody with a key to this repository pushes the branch `live`. The robot then runs the tests, brings the two minds, deploys the house and looks at it from outside. The guests and the census stay.
+
+From a computer the same thing is `tools/deploy.mjs`. The folder `public/minds` has to be there (`tools/fetch.mjs` and `tools/pack.mjs` make it): a deployment without it would take the two minds away and the house would go dark.
 
 The longer guide, with the reasons, is not in this repository. Whoever works for the author should ask for it.
