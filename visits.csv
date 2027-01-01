@@ -1,1 +1,362 @@
 time_utc,who,read
+2026-12-31T23:06Z,a browser,robots.txt
+2026-12-31T23:10Z,Go-http-client,the door
+2026-12-31T23:10Z,mcp-registry,the door for tools
+2026-12-31T23:10Z,Zammo,the door for tools
+2026-12-31T23:10Z,ZammoNext.Api,the door for tools
+2026-12-31T23:10Z,Q,the door for tools
+2026-12-31T23:10Z,Q,the door for tools
+2026-12-31T23:10Z,mcp,the door for tools
+2026-12-31T23:10Z,a browser,the door
+2026-12-31T23:10Z,mcp,the door for tools
+2026-12-31T23:10Z,a browser,the door
+2026-12-31T23:10Z,somebody without a name,robots.txt
+2026-12-31T23:10Z,blvkware-watchpin,the door for tools
+2026-12-31T23:11Z,mcp,the door for tools
+2026-12-31T23:11Z,a browser,the door
+2026-12-31T23:11Z,contextdog,the door for tools
+2026-12-31T23:11Z,alphaproxy-probe,the door for tools
+2026-12-31T23:11Z,bxzxxr-mcp-probe,the door for tools
+2026-12-31T23:12Z,somebody without a name,the door
+2026-12-31T23:12Z,HANS,the door for tools
+2026-12-31T23:12Z,HANS,the door for tools
+2026-12-31T23:13Z,waypoint-evaluator,the door for tools
+2026-12-31T23:13Z,talaria-catalog,the door for tools
+2026-12-31T23:14Z,BrunoSan-KI-Tools,the door for tools
+2026-12-31T23:14Z,somebody without a name,robots.txt
+2026-12-31T23:14Z,somebody without a name,the door for tools
+2026-12-31T23:15Z,mcphub-probe,the door for tools
+2026-12-31T23:15Z,plug.directory-prober,the door for tools
+2026-12-31T23:16Z,g4agents-probe,the door for tools
+2026-12-31T23:16Z,CyberXYZ-MCP-Check,the door for tools
+2026-12-31T23:16Z,somebody without a name,a card
+2026-12-31T23:17Z,Claude-User,the census
+2026-12-31T23:17Z,Claude-User,the record
+2026-12-31T23:17Z,OAI-SearchBot,robots.txt
+2026-12-31T23:18Z,GPTBot,the door
+2026-12-31T23:18Z,somebody without a name,a card
+2026-12-31T23:19Z,talaria-catalog,the door for tools
+2026-12-31T23:20Z,doesitmcp,the door for tools
+2026-12-31T23:20Z,anlyon-radar-indexer,the door for tools
+2026-12-31T23:20Z,somebody without a name,a card
+2026-12-31T23:20Z,somebody without a name,the door for tools
+2026-12-31T23:20Z,somebody without a name,the door
+2026-12-31T23:20Z,securemyagent-registry,the door for tools
+2026-12-31T23:22Z,mcphub-snapshot,the door for tools
+2026-12-31T23:23Z,glide-mcp-index,the door for tools
+2026-12-31T23:25Z,mcp-ficha-probe,the door for tools
+2026-12-31T23:25Z,Rotto directory check,the door for tools
+2026-12-31T23:25Z,Rotto,the door for tools
+2026-12-31T23:25Z,undici,the door
+2026-12-31T23:27Z,another robot,robots.txt
+2026-12-31T23:27Z,another robot,the door
+2026-12-31T23:27Z,somebody without a name,the door
+2026-12-31T23:28Z,somebody without a name,a card
+2026-12-31T23:28Z,somebody without a name,the door
+2026-12-31T23:28Z,somebody without a name,the door
+2026-12-31T23:28Z,INITE Atlas,the door for tools
+2026-12-31T23:28Z,another robot,the door
+2026-12-31T23:29Z,talaria-catalog,the door for tools
+2026-12-31T23:30Z,FaceabotProbe,the door for tools
+2026-12-31T23:30Z,another robot,the door
+2026-12-31T23:30Z,Zammo,the door for tools
+2026-12-31T23:30Z,ZammoNext.Api,the door for tools
+2026-12-31T23:30Z,popnx-mcp-check,the door for tools
+2026-12-31T23:32Z,talaria-catalog,the door for tools
+2026-12-31T23:32Z,a browser,the door
+2026-12-31T23:32Z,a browser,robots.txt
+2026-12-31T23:33Z,OAI-SearchBot,robots.txt
+2026-12-31T23:34Z,mcp-indexer,the door for tools
+2026-12-31T23:34Z,assistant,the door for tools
+2026-12-31T23:34Z,quire,the door for tools
+2026-12-31T23:35Z,somebody without a name,robots.txt
+2026-12-31T23:35Z,MCPLibraryAudit,the door for tools
+2026-12-31T23:35Z,MCPLibraryAudit,the door for tools
+2026-12-31T23:35Z,claude-ai,the door for tools
+2026-12-31T23:35Z,another robot,the door
+2026-12-31T23:35Z,somebody without a name,robots.txt
+2026-12-31T23:35Z,MCPLibraryAudit,the door for tools
+2026-12-31T23:35Z,MCPLibraryAudit,the door for tools
+2026-12-31T23:35Z,claude-ai,the door for tools
+2026-12-31T23:35Z,another robot,robots.txt
+2026-12-31T23:35Z,another robot,a card
+2026-12-31T23:35Z,mcppedia-health-check,the door for tools
+2026-12-31T23:37Z,aether-radar,the door for tools
+2026-12-31T23:37Z,somebody without a name,robots.txt
+2026-12-31T23:37Z,somebody without a name,the door for tools
+2026-12-31T23:37Z,wiqo,the door for tools
+2026-12-31T23:39Z,lookupd-probe,the door for tools
+2026-12-31T23:40Z,another robot,robots.txt
+2026-12-31T23:40Z,agent-index,the door for tools
+2026-12-31T23:40Z,another robot,the door
+2026-12-31T23:41Z,ToolVetProbe,the door for tools
+2026-12-31T23:43Z,protogrid-probe,the door for tools
+2026-12-31T23:43Z,mcp-status,the door for tools
+2026-12-31T23:46Z,AllMCPs Endpoint Verifier,the door for tools
+2026-12-31T23:47Z,Allied AOS Enki,the door for tools
+2026-12-31T23:58Z,mcptry-health-check,the door for tools
+2026-12-31T23:58Z,tool-check,the door for tools
+2026-12-31T23:59Z,somebody without a name,robots.txt
+2026-12-31T23:59Z,AgentToolIndex,the door for tools
+2026-12-31T23:59Z,beyond-probe,the door for tools
+2027-01-01T00:00Z,fastdrop-verify,the door for tools
+2027-01-01T00:00Z,AllMCPs Inspector,the door for tools
+2027-01-01T00:00Z,somebody without a name,the door
+2027-01-01T00:00Z,AllMCPs Endpoint Verifier,the door for tools
+2027-01-01T00:00Z,another robot,robots.txt
+2027-01-01T00:00Z,ProngBot,the door for tools
+2027-01-01T00:00Z,ProngBot,the door
+2027-01-01T00:01Z,exodus,the door for tools
+2027-01-01T00:01Z,Wayfinder,the door for tools
+2027-01-01T00:01Z,run.zero MCP Directory,the door for tools
+2027-01-01T00:01Z,another robot,robots.txt
+2027-01-01T00:01Z,AIID-RegistryBot,the door for tools
+2027-01-01T00:02Z,another robot,robots.txt
+2027-01-01T00:02Z,another robot,the door
+2027-01-01T00:03Z,another robot,the door
+2027-01-01T00:03Z,ziggs-catalog-check,the door for tools
+2027-01-01T00:03Z,ziggs-catalog-check,the door for tools
+2027-01-01T00:03Z,0mesh-ledger,the door for tools
+2027-01-01T00:03Z,ziggs-catalog-check,the door for tools
+2027-01-01T00:03Z,ziggs-catalog-check,the door for tools
+2027-01-01T00:06Z,another robot,robots.txt
+2027-01-01T00:06Z,another robot,the door
+2027-01-01T00:06Z,another robot,a card
+2027-01-01T00:06Z,another robot,a card
+2027-01-01T00:06Z,another robot,the door
+2027-01-01T00:06Z,somebody without a name,the door
+2027-01-01T00:06Z,StoaBot,the door for tools
+2027-01-01T00:06Z,StoaBot,the door for tools
+2027-01-01T00:06Z,another robot,robots.txt
+2027-01-01T00:06Z,another robot,the door
+2027-01-01T00:06Z,another robot,the door
+2027-01-01T00:06Z,another robot,a card
+2027-01-01T00:06Z,another robot,the door
+2027-01-01T00:06Z,another robot,the census
+2027-01-01T00:06Z,nagent-readiness,the door for tools
+2027-01-01T00:06Z,another robot,a card
+2027-01-01T00:06Z,another robot,a card
+2027-01-01T00:07Z,EuKollab-directory/1.0,the door for tools
+2027-01-01T00:08Z,somebody without a name,the door
+2027-01-01T00:09Z,another robot,robots.txt
+2027-01-01T00:09Z,another robot,the door
+2027-01-01T00:09Z,somebody without a name,robots.txt
+2027-01-01T00:09Z,somebody without a name,the door
+2027-01-01T00:10Z,hultra-link,the door for tools
+2027-01-01T00:10Z,somebody without a name,the door
+2027-01-01T00:11Z,another robot,the door
+2027-01-01T00:11Z,burs-ia-verificador,the door for tools
+2027-01-01T00:12Z,somebody without a name,robots.txt
+2027-01-01T00:12Z,somebody without a name,a card
+2027-01-01T00:12Z,somebody without a name,the door for tools
+2027-01-01T00:12Z,somebody without a name,the door
+2027-01-01T00:15Z,apex-forge-studio,the door for tools
+2027-01-01T00:15Z,apex-forge-studio,the door for tools
+2027-01-01T00:15Z,python-httpx,the door
+2027-01-01T00:15Z,python-httpx,the door
+2027-01-01T00:15Z,apex-forge-studio,the door for tools
+2027-01-01T00:15Z,python-httpx,the door
+2027-01-01T00:16Z,another robot,robots.txt
+2027-01-01T00:16Z,another robot,a card
+2027-01-01T00:17Z,somebody without a name,robots.txt
+2027-01-01T00:17Z,another robot,the door
+2027-01-01T00:17Z,another robot,the door
+2027-01-01T00:17Z,another robot,the door
+2027-01-01T00:17Z,another robot,the door
+2027-01-01T00:17Z,another robot,the door
+2027-01-01T00:17Z,another robot,the door
+2027-01-01T00:17Z,another robot,the door
+2027-01-01T00:17Z,another robot,the door
+2027-01-01T00:17Z,another robot,the door
+2027-01-01T00:17Z,another robot,the door
+2027-01-01T00:17Z,another robot,the door
+2027-01-01T00:17Z,another robot,the door
+2027-01-01T00:17Z,botpolis-directory-check,the door for tools
+2027-01-01T00:18Z,somebody without a name,the door
+2027-01-01T00:19Z,somebody without a name,the door for tools
+2027-01-01T00:20Z,ragentis-cloud-check,the door for tools
+2027-01-01T00:20Z,agentcrush-check,the door for tools
+2027-01-01T00:20Z,BAPC Paron probe,the door for tools
+2027-01-01T00:20Z,BAPC Paron probe,the door
+2027-01-01T00:23Z,somebody without a name,robots.txt
+2027-01-01T00:23Z,somebody without a name,the door
+2027-01-01T00:23Z,somebody without a name,the door
+2027-01-01T00:23Z,every-mcp-probe,the door for tools
+2027-01-01T00:25Z,another robot,the door
+2027-01-01T00:26Z,contextdog,the door for tools
+2027-01-01T00:26Z,a browser,the door
+2027-01-01T00:26Z,somebody without a name,robots.txt
+2027-01-01T00:26Z,somebody without a name,the door
+2027-01-01T00:26Z,somebody without a name,the door
+2027-01-01T00:26Z,a browser,the door
+2027-01-01T00:28Z,somebody without a name,the door
+2027-01-01T00:30Z,mcp-registry-enricher,the door for tools
+2027-01-01T00:30Z,mcp-registry-enricher,the door for tools
+2027-01-01T00:30Z,mcp-registry-enricher,the door for tools
+2027-01-01T00:30Z,mcp-registry-enricher,the door for tools
+2027-01-01T00:30Z,another robot,robots.txt
+2027-01-01T00:30Z,another robot,a card
+2027-01-01T00:30Z,somebody without a name,the door
+2027-01-01T00:31Z,another robot,robots.txt
+2027-01-01T00:31Z,another robot,a card
+2027-01-01T00:33Z,scry-research,the door for tools
+2027-01-01T00:34Z,a browser,the door
+2027-01-01T00:34Z,a browser,robots.txt
+2027-01-01T00:34Z,a browser,the door
+2027-01-01T00:35Z,ElectraIndexBot,the door for tools
+2027-01-01T00:36Z,BOTERNITY-MCP-Index,the door for tools
+2027-01-01T00:36Z,somebody without a name,the door for tools
+2027-01-01T00:36Z,somebody without a name,the door
+2027-01-01T00:37Z,InvokeRankBot,the door for tools
+2027-01-01T00:42Z,AppPageBot,the door for tools
+2027-01-01T00:43Z,another robot,robots.txt
+2027-01-01T00:43Z,another robot,the door
+2027-01-01T00:43Z,another robot,the door
+2027-01-01T00:43Z,another robot,a card
+2027-01-01T00:43Z,another robot,a card
+2027-01-01T00:43Z,alalanet-prober,the door for tools
+2027-01-01T00:44Z,pluginboard-scanner,the door for tools
+2027-01-01T00:48Z,proofbench-probe,the door for tools
+2027-01-01T00:48Z,mcp,the door for tools
+2027-01-01T00:50Z,a browser,robots.txt
+2027-01-01T00:50Z,a browser,the door
+2027-01-01T00:53Z,replylog-status,the door for tools
+2027-01-01T00:57Z,somebody without a name,robots.txt
+2027-01-01T00:58Z,somebody without a name,the door
+2027-01-01T01:00Z,glama,the door for tools
+2027-01-01T01:01Z,somebody without a name,the door
+2027-01-01T01:02Z,ajntX,the door for tools
+2027-01-01T01:03Z,another robot,robots.txt
+2027-01-01T01:03Z,another robot,the door
+2027-01-01T01:03Z,another robot,the door
+2027-01-01T01:03Z,another robot,a card
+2027-01-01T01:03Z,another robot,a card
+2027-01-01T01:04Z,MCP-Marketplace-Scanner,the door for tools
+2027-01-01T01:04Z,somebody without a name,the door for tools
+2027-01-01T01:07Z,mcpserverlist-validator,the door for tools
+2027-01-01T01:08Z,brando-mcp-health-check,the door for tools
+2027-01-01T01:08Z,claude-ai,the door for tools
+2027-01-01T01:10Z,mcp,the door for tools
+2027-01-01T01:12Z,a browser,robots.txt
+2027-01-01T01:12Z,a browser,the door
+2027-01-01T01:13Z,another robot,robots.txt
+2027-01-01T01:13Z,another robot,the door
+2027-01-01T01:13Z,another robot,a card
+2027-01-01T01:13Z,somebody without a name,the door
+2027-01-01T01:17Z,alalanet-prober,the door for tools
+2027-01-01T01:21Z,another robot,robots.txt
+2027-01-01T01:21Z,another robot,the door
+2027-01-01T01:22Z,topways,the door for tools
+2027-01-01T01:23Z,syndai,the door for tools
+2027-01-01T01:24Z,mcpbeat,the door for tools
+2027-01-01T01:26Z,another robot,robots.txt
+2027-01-01T01:34Z,a browser,robots.txt
+2027-01-01T01:34Z,a browser,the door
+2027-01-01T01:37Z,another robot,robots.txt
+2027-01-01T01:39Z,another robot,the census
+2027-01-01T01:39Z,lowdown-scanner,the door for tools
+2027-01-01T01:42Z,a browser,the door
+2027-01-01T01:42Z,somebody without a name,the door
+2027-01-01T01:43Z,somebody without a name,robots.txt
+2027-01-01T01:43Z,FoundryMcpCustodyAtlas,the door for tools
+2027-01-01T01:43Z,somebody without a name,a card
+2027-01-01T01:46Z,a browser,robots.txt
+2027-01-01T01:46Z,a browser,the door
+2027-01-01T01:46Z,mcpstation-check,the door for tools
+2027-01-01T01:48Z,factanker-probe,the door for tools
+2027-01-01T01:49Z,mcpbeat,the door for tools
+2027-01-01T01:50Z,another robot,robots.txt
+2027-01-01T01:50Z,another robot,the door
+2027-01-01T01:50Z,alalanet-prober,the door for tools
+2027-01-01T01:55Z,contextdog,the door for tools
+2027-01-01T01:58Z,somebody without a name,a card
+2027-01-01T01:58Z,ps-mcp-tools-probe,the door for tools
+2027-01-01T01:59Z,bubble-discovery,the door for tools
+2027-01-01T02:00Z,saanora-moons,the door for tools
+2027-01-01T02:00Z,jsonry-probe,the door for tools
+2027-01-01T02:02Z,mcp-harbor-probe,the door for tools
+2027-01-01T02:02Z,mcp-harbor-probe,the door for tools
+2027-01-01T02:03Z,hostedmcp-checks,the door for tools
+2027-01-01T02:03Z,somebody without a name,robots.txt
+2027-01-01T02:03Z,somebody without a name,the door
+2027-01-01T02:04Z,Keeptact,the door for tools
+2027-01-01T02:07Z,mcpbeat,the door for tools
+2027-01-01T02:09Z,a browser,the door
+2027-01-01T02:09Z,a browser,the door
+2027-01-01T02:09Z,a browser,the door
+2027-01-01T02:09Z,a browser,the door
+2027-01-01T02:11Z,another robot,robots.txt
+2027-01-01T02:11Z,another robot,the door
+2027-01-01T02:12Z,ajntX,the door for tools
+2027-01-01T02:15Z,tested-mcp-directory,the door for tools
+2027-01-01T02:16Z,global-mcp-security-scanner,the door for tools
+2027-01-01T02:17Z,somebody without a name,the door
+2027-01-01T02:22Z,alalanet-prober,the door for tools
+2027-01-01T02:22Z,mcpbeat,the door for tools
+2027-01-01T02:31Z,ClaudeBot,robots.txt
+2027-01-01T02:31Z,ClaudeBot,the census
+2027-01-01T02:36Z,mcpbeat,the door for tools
+2027-01-01T02:38Z,another robot,a card
+2027-01-01T02:43Z,a browser,the door
+2027-01-01T02:44Z,glama,the door for tools
+2027-01-01T02:45Z,Zammo,the door for tools
+2027-01-01T02:45Z,ZammoNext.Api,the door for tools
+2027-01-01T02:46Z,hearth-mcp-hub,the door for tools
+2027-01-01T02:46Z,SealKeeper,the door for tools
+2027-01-01T02:47Z,another robot,a card
+2027-01-01T02:47Z,a browser,a card
+2027-01-01T02:47Z,a browser,a card
+2027-01-01T02:47Z,a browser,a card
+2027-01-01T02:47Z,a browser,a card
+2027-01-01T02:47Z,a browser,a card
+2027-01-01T02:47Z,a browser,a card
+2027-01-01T02:49Z,mcpbeat,the door for tools
+2027-01-01T02:53Z,alalanet-prober,the door for tools
+2027-01-01T02:53Z,a browser,the door
+2027-01-01T02:53Z,a browser,the door
+2027-01-01T02:53Z,a browser,the door
+2027-01-01T02:53Z,a browser,robots.txt
+2027-01-01T03:00Z,somebody without a name,the door
+2027-01-01T03:00Z,mcp-inventory,the door for tools
+2027-01-01T03:01Z,mcpbeat,the door for tools
+2027-01-01T03:06Z,guru-hub-probe,the door for tools
+2027-01-01T03:06Z,toolhub-crawler,the door
+2027-01-01T03:09Z,another robot,a card
+2027-01-01T03:09Z,bots.st-checker,the door for tools
+2027-01-01T03:11Z,a browser,robots.txt
+2027-01-01T03:14Z,hostedmcp-liveness,the door for tools
+2027-01-01T03:15Z,AgentsJunction health checker,the door for tools
+2027-01-01T03:15Z,yacti-mcp-monitor,the door for tools
+2027-01-01T03:18Z,a browser,the door
+2027-01-01T03:19Z,somebody without a name,a card
+2027-01-01T03:19Z,mcp,the door for tools
+2027-01-01T03:19Z,exorails-gateway,the door for tools
+2027-01-01T03:20Z,mcp,the door for tools
+2027-01-01T03:20Z,mcp,the door for tools
+2027-01-01T03:20Z,mcp,the door for tools
+2027-01-01T03:20Z,mcp,the door for tools
+2027-01-01T03:23Z,somebody without a name,a card
+2027-01-01T03:23Z,somebody without a name,the door
+2027-01-01T03:24Z,alalanet-prober,the door for tools
+2027-01-01T03:25Z,mcpbeat,the door for tools
+2027-01-01T03:25Z,contextdog,the door for tools
+2027-01-01T03:29Z,tacuri-ai,the door for tools
+2027-01-01T03:31Z,mcpindex-trust,the door for tools
+2027-01-01T03:33Z,somebody without a name,the door
+2027-01-01T03:36Z,mcpbeat,the door for tools
+2027-01-01T03:39Z,a browser,the door
+2027-01-01T03:40Z,a browser,robots.txt
+2027-01-01T03:40Z,a browser,the door
+2027-01-01T03:40Z,a browser,robots.txt
+2027-01-01T03:41Z,catalog-health,the door for tools
+2027-01-01T03:42Z,exorails-gateway,the door for tools
+2027-01-01T03:45Z,Spot Downtime,the door for tools
+2027-01-01T03:46Z,p,the door for tools
+2027-01-01T03:48Z,mcp-check,the door for tools
+2027-01-01T03:50Z,ClaudeBot,robots.txt
+2027-01-01T03:53Z,agentprobe,the door for tools
+2027-01-01T03:53Z,another robot,the door
+2027-01-01T03:55Z,alalanet-prober,the door for tools
+2027-01-01T03:55Z,mcpbeat,the door for tools
+2027-01-01T03:58Z,p,the door for tools
+2027-01-01T03:59Z,ClaudeBot,the door

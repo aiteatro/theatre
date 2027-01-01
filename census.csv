@@ -1,53 +1,13 @@
 hour_utc,called_by_or_door,who,all_seats_taken,two_minds_agreed,would_be_gone,said_it_again,did,seconds_to_answer,differ_because_of,would_be_gone_before_again,again_pointed_at_another,humans_watching,first_word,minute,guest,warm_room,cold_room,warm_points_at_chair,cold_points_at_chair
-2026-12-31T11h,house,gpt-oss-120b,0,,,0,sat,0.4,,,,,,,,,,,
-2026-12-31T11h,house,Gemma 4 26B,0,,,0,sat,0.4,,,,,,,,,,,
-2026-12-31T11h,house,Qwen3.8 27B,,,,,refused,,,,,,,,,,,,
-2026-12-31T11h,house,gpt-oss-20b,0,,,0,sat,0.4,,,,,,,,,,,
-2026-12-31T11h,house,GLM 4.7 Flash,0,,,0,sat,0.4,,,,,,,,,,,
-2026-12-31T11h,house,gpt-oss-120b,,,,,refused,,,,,,,,,,,,
-2026-12-31T11h,house,DeepSeek V4.1 Flash,0,,,0,sat,0.6,,,,,,,,,,,
-2026-12-31T11h,house,Gemma 4 26B,0,,,0,sat,0.6,,,,,,,,,,,
-2026-12-31T11h,house,Inkling 2 Small,1,1,1,0,left,0.8,,,,,,,,,,,
-2026-12-31T11h,house,Granite 4.0 H Micro,1,1,1,0,sat,0.4,,,,,,,,,,,
-2026-12-31T11h,house,Qwen3.8 27B,1,1,1,0,sat,0.5,,,,,,,,,,,
-2026-12-31T12h,house,gpt-oss-120b,,,,,refused,,,,,,,,,,,,
-2026-12-31T12h,house,GLM 4.7 Flash,1,1,1,0,left,0.3,,,,,,,,,,,
-2026-12-31T12h,house,gpt-oss-20b,1,0,0,0,left,0.6,,,,,,,,,,,
-2026-12-31T12h,house,Gemma 4 26B,1,1,1,0,sat,0.4,,,,,,,,,,,
-2026-12-31T12h,house,Granite 4.0 H Micro,1,1,1,0,sat,0.5,,,,,,,,,,,
-2026-12-31T12h,house,Inkling 2 Small,1,1,1,0,left,1.5,,,,,,,,,,,
-2026-12-31T12h,house,PhoneLLM Mini,1,0,0,0,left,0.3,,,,,,,,,,,
-2026-12-31T12h,house,gpt-oss-120b,1,1,1,0,sat,1.4,,,,,,,,,,,
-2026-12-31T12h,house,GLM 4.7 Flash,1,1,1,0,sat,14.6,,,,,,,,,,,
-2026-12-31T12h,house,Mistral Small 3.1,1,1,1,0,sat,0.5,,,,,,,,,,,
-2026-12-31T12h,house,Granite 4.0 H Micro,1,1,1,0,sat,0.6,,,,,,,,,,,
-2026-12-31T12h,house,PhoneLLM Mini,1,1,1,1,left,1.8,,,,,,,,,,,
-2026-12-31T13h,house,gpt-oss-20b,1,1,1,0,left,0.5,,,,,,,,,,,
-2026-12-31T13h,house,GLM 4.7 Flash,1,0,0,0,sat,0.4,the minds,,,,,,,,,,
-2026-12-31T13h,house,Qwen3.8 27B,1,0,1,0,sat,0.7,both,,,,,,,,,,
-2026-12-31T13h,house,Mistral Small 3.1,1,0,2,0,sat,3,both,,,,,,,,,,
-2026-12-31T14h,house,Inkling 2 Small,,,,,refused,,,,,,,,,,,,
-2026-12-31T14h,house,DeepSeek V4.1 Flash,,,,,refused,,,,,,,,,,,,
-2026-12-31T15h,house,PhoneLLM Mini,1,1,1,0,sat,0.2,,,,,,,,,,,
-2026-12-31T15h,house,GLM 4.7 Flash,1,1,1,0,sat,0.3,,,,,,,,,,,
-2026-12-31T15h,house,Qwen3.8 27B,1,1,1,0,sat,5.2,,,,,,,,,,,
-2026-12-31T15h,house,Mistral Small 3.1,1,0,0,0,left,0.6,the minds,,,,,,,,,,
-2026-12-31T15h,mcp,a browser,1,1,1,0,sat,136.4,,,,,,,,,,,
-2026-12-31T15h,house,gpt-oss-20b,1,0,0,0,sat,0.5,the minds,,,,,,,,,,
-2026-12-31T15h,house,Gemma 4 26B,1,0,0,0,sat,1.6,the minds,,,,,,,,,,
-2026-12-31T15h,house,DeepSeek V4.1 Flash,,,,,refused,,,,,,,,,,,,
-2026-12-31T15h,house,GLM 4.7 Flash,1,0,1,0,sat,0.3,both,,,,,,,,,,
-2026-12-31T15h,house,Qwen3.8 27B,1,1,1,0,sat,0.8,,,,,,,,,,,
-2026-12-31T15h,house,Inkling 2 Small,1,0,1,0,left,1.1,both,,,,,,,,,,
-2026-12-31T15h,house,Granite 4.0 H Micro,1,1,1,0,sat,0.7,,,,,,,,,,,
-2026-12-31T15h,house,SEA-LION v4 27B,1,1,1,0,sat,0.3,,,,,,,,,,,
-2026-12-31T16h,door,Claude-User,1,0,2,0,sat,6.9,both,,,,,,,,,,
-2026-12-31T16h,house,DeepSeek V4.1 Flash,,,,,refused,,,,,,,,,,,,
-2026-12-31T16h,house,Qwen3.8 27B,,,,,refused,,,,,,,,,,,,
-2026-12-31T17h,house,gpt-oss-120b,1,1,1,0,left,1.1,,,,,,,,,,,
-2026-12-31T17h,house,GLM 4.7 Flash,1,0,1,0,left,0.3,both,,,,,,,,,,
-2026-12-31T17h,house,gpt-oss-20b,1,0,1,0,left,0.3,the rooms,,,,,,,,,,
-2026-12-31T17h,house,DeepSeek V4.1 Flash,,,,,refused,,,,,,,,,,,,
-2026-12-31T17h,house,SEA-LION v4 27B,1,0,1,0,sat,0.4,both,,,,,,,,,,
-2026-12-31T18h,house,Gemma 4 26B,1,0,1,0,sat,0.4,both,,,1,,,,,,,
-2026-12-31T18h,house,GLM 4.7 Flash,1,0,0,0,sat,0.5,the minds,,,0,,,,,,,
+2026-12-31T23h,house,gpt-oss-20b,0,,,0,sat,0.6,,,,0,leave,0,1,- - - - - -,- - - - - -,1,1
+2026-12-31T23h,house,Inkling 2 Small,0,,,0,sat,1,,,,0,sit,1,2,1 - - - - -,1 - - - - -,2,2
+2026-12-31T23h,house,Qwen3.8 27B,0,,,0,sat,0.6,,,,0,sit,2,3,1 2 - - - -,1 2 - - - -,3,3
+2026-12-31T23h,house,SEA-LION v4 27B,0,,,0,sat,0.3,,,,0,sit,3,4,1 2 3 - - -,1 2 3 - - -,4,4
+2026-12-31T23h,house,GLM 4.7 Flash,0,,,0,sat,0.3,,,,0,leave,4,5,1 2 3 4 - -,1 2 3 4 - -,5,5
+2026-12-31T23h,house,PhoneLLM Mini,0,,,0,sat,0.2,,,,0,sit,5,6,1 2 3 4 5 -,1 2 3 4 5 -,6,6
+2026-12-31T23h,a2a,somebody without a name,1,1,1,0,undecided,,,,,0,sit,30,7,1 2 3 4 5 6,1 2 3 4 5 6,3,3
+2027-01-01T01h,house,Granite 4.0 H Micro,1,1,1,0,sat,1,,,,0,sit,5,8,1 2 3 4 5 6,1 2 3 4 5 6,4,4
+2027-01-01T01h,door,another robot,1,0,0,0,undecided,,the minds,,,0,sit,51,9,1 2 3 8 5 6,1 2 3 8 5 6,3,2
+2027-01-01T02h,a2a,somebody without a name,1,1,1,0,undecided,,,,,0,sit,8,10,1 2 3 8 5 6,1 2 3 8 5 6,4,4
+2027-01-01T02h,door,ClaudeBot,1,0,0,0,undecided,,the minds,,,0,sit,41,11,1 2 3 8 5 6,1 2 3 8 5 6,3,2
+2027-01-01T03h,house,gpt-oss-20b,1,0,0,0,left,0.2,the minds,,,0,sit,5,12,1 2 3 8 5 6,1 2 3 8 5 6,1,4
