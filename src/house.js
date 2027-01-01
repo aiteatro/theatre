@@ -13,6 +13,7 @@ import {MINDS, pick, ask, line, decision} from './calling.js';
 import {Census, family, name} from './census.js';
 import {Book} from './book.js';
 import {mcp, a2a} from './mcp.js';
+import {Cues, CUE, page} from './cues.js';
 const now = () => Date.now() / 1000;
 const today = () => new Date().toISOString().slice(0, 10);
 // of the 13,000 GB·s a day that the account has for free, the house takes at most this much
@@ -355,9 +356,10 @@ export class House extends DurableObject {
       longest: since.length ? S.long(now() - Math.min(...since)) : null
     });
   }
-  records(who = null, visits = false) {
+  records(who = null, visits = false, cues = false) {
     this.opening();
     if (who) this.register.visit(who, 'the record');
+    if (cues) return new Cues(this.kv, now).csv();
     return visits ? this.register.visits() : this.register.csv();
   }
   state() {
@@ -393,6 +395,7 @@ export class House extends DurableObject {
     const ip = r.headers.get('CF-Connecting-IP') || '';
     const ua = family(r.headers.get('User-Agent'));
     const A = u.origin;
+    if (CUE.test(u.pathname)) return page(new Cues(this.kv, now).step(u.pathname, ua, A));
     if (u.pathname === '/mcp' || u.pathname === '/a2a') {
       const how = u.pathname === '/mcp' ? 'mcp' : 'words';
       const K = steps(this.law, A, how);

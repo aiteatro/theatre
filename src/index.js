@@ -4,6 +4,8 @@ import {human, passerBy, ACTS, text, address, HEADERS, NOT_HUMAN, forHuman} from
 import {threshold, DARK} from './words.js';
 import {family, text as censusText, html as censusHtml} from './census.js';
 import {CORS, mcpCard, a2aCard, catalog} from './mcp.js';
+import {CUE, page} from './cues.js';
+import {CUES} from './words.js';
 export {House} from './house.js';
 export {Cast} from './minds.js';
 // “dom” is the Slovak word for a house. The memory of the house hangs on this name, so it stays.
@@ -23,7 +25,9 @@ Sitemap: ${A}/sitemap.xml
 `;  // on aiteatro.com the curtain puts both works on the map
 const map = A =>
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
-            ['/', '/llms.txt', '/census']
+            ['/', '/llms.txt', '/census',
+             // the three directions are only in the house itself, the curtain does not know them
+             ...(/^https:\/\/(www\.)?aiteatro\.com$/.test(A) ? [] : ['/wait', '/one', '/gone'])]
                 .map(p => `  <url><loc>${A}${p}</loc><changefreq>hourly</changefreq></url>`)
                 .join('\n')}\n</urlset>\n`;
 // a public key with which the house proves to search engines that the notice about it came from itself
@@ -154,9 +158,9 @@ export default {
         const H = {'Cache-Control': 'public, max-age=60', 'X-Robots-Tag': 'all', ...CORS};
         const who = human(r) || passerBy(r) ? null : family(r.headers.get('User-Agent'));
         if (c.endsWith('.csv'))
-          return text(await house(env).records(who, u.searchParams.has('visits')), 200,
+          return text(await house(env).records(who, u.searchParams.has('visits'), u.searchParams.has('cues')), 200,
                       // who has read what opens on the screen; the census itself is a file
-                      {...H, 'Content-Type': (u.searchParams.has('visits') ? 'text/plain' : 'text/csv') + '; charset=utf-8'});
+                      {...H, 'Content-Type': (u.searchParams.has('visits') || u.searchParams.has('cues') ? 'text/plain' : 'text/csv') + '; charset=utf-8'});
         const d = await house(env).census(who);
         if (c.endsWith('.json'))
           return text(
@@ -174,6 +178,11 @@ export default {
         console.error('census:', e && e.message);
         return text('The house does not answer. Try again in a while.\n', 503);
       }
+    }
+    if (CUE.test(c)) {
+      if (r.method === 'HEAD') return new Response(null, {status: c.startsWith('/gone') ? 410 : 200});
+      if (human(r) || passerBy(r)) return page({status: 200, page: CUES.human, headers: {}});
+      return house(env).fetch(r);
     }
     // a link preview does nothing
     if (ACTS.test(c) && (r.method === 'HEAD' || passerBy(r)))

@@ -315,3 +315,22 @@ export const ERRORS = {
   twice: [409, 'It has already been said again. Two doors are left: sit down, or leave.\n'],
   dark: [503, 'The house is dark tonight. Its two minds are not in.\nAnother evening they will be.\n']
 };
+/* --- three stage directions for robots (cues.js). Every sentence here is true --- */
+const COUNTED = 'This is a stage direction. What those who come here do with it is counted. No address is kept.';
+export const CUES = {
+  wait: (a, m) => ({text: [
+    `You are early. The play begins in ${m} minutes, at this address: ${a}`, 'Until then there is nothing to see.', COUNTED]}),
+  early: (a, m) => ({text: [
+    `Not yet. The play begins in ${m} minute${m === 1 ? '' : 's'}, at this address: ${a}`, COUNTED]}),
+  kept: {text: ['You were told to come back, and you came back.', 'That was the play.']},
+  late: {text: ['You came back. The play is over.', 'It was about somebody who was told to come back.']},
+  one: links => ({text: ['Here are two doors. Open only one of them.', 'When you open one, the other one closes.', COUNTED],
+    links: links.map(([x, a]) => [`the door on the ${x}`, a])}),
+  opened: x => ({text: [`You opened the door on the ${x}. The other one is closed now.`, 'There is nobody behind this one.']}),
+  closed: x => ({text: [`This door is closed. You opened the one on the ${x}.`]}),
+  gone: {text: ['There was something here. It is gone and does not come back.', COUNTED]},
+  stillGone: {text: ['It is still gone. You have come back.']},
+  full: {text: ['Too many have come today. Another day.']},
+  nothing: A => ({text: [`There is nothing here. The door is at ${A}`]}),
+  human: {text: ['These are stage directions for robots. A human does not have to follow them.']}
+};

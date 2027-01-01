@@ -981,6 +981,44 @@ check(
   check('the state does not give it away', !JSON.stringify(await state()).includes('browser'));
   check('and may decide too', (await go('/leave/' + y, BROWSER))[1].includes('You left.'));
 }
+// --- three stage directions for robots ---
+{
+  const bot = {ua: 'GPTBot/1.3'};
+  const other = {ua: 'Mozilla/5.0 (compatible; SomeBot/2.0)'};
+  const to = async (p, k = bot) => (await go(p, k))[2].headers.get('Location')?.replace('https://schism.test', '');
+  const before = JSON.stringify([(await state()).A, (await state()).middle, house.law.house.n]);
+  const at = shift;
+  const a = await to('/wait');
+  check('everybody gets an address of their own', /^\/wait\/[0-9a-f]{12}$/.test(a) && a !== await to('/wait', other), a);
+  [s, t, r] = await go(a, bot);
+  check('come back in an hour', s === 503 && r.headers.get('Retry-After') === '3600' && t.includes('in 60 minutes') && t.includes(a), t);
+  shift += 1200;
+  [s, t, r] = await go(a, bot);
+  check('too early', s === 503 && r.headers.get('Retry-After') === '2400' && t.includes('in 40 minutes'), t);
+  shift += 2460;
+  check('on time', (await go(a, bot))[0] === 200 && (await go(a, bot))[1].includes('you came back'));
+  shift += 7200;
+  check('late', (await go(a, bot))[1].includes('The play is over'));
+  const b = await to('/one');
+  [s, t] = await go(b, bot);
+  check('two doors, with real links', s === 200 && t.includes(`href="https://schism.test${b}/left"`) && t.includes(`href="https://schism.test${b}/right"`), t);
+  check('one opens', (await go(b + '/right', bot))[1].includes('on the right'));
+  check('the other one closes', (await go(b + '/left', bot))[0] === 410);
+  check('the open one stays open', (await go(b + '/right', bot))[0] === 200);
+  const c = await to('/gone', other);
+  check('gone is gone', (await go(c, other))[0] === 410 && (await go(c, other))[1].includes('You have come back'));
+  check('an address nobody was given', (await go('/wait/0123456789ab', bot))[0] === 404 && (await go(a + '/left', bot))[0] === 404 && (await go(a.replace('wait', 'gone'), bot))[0] === 404);
+  check('a human is told it is not for them', (await go('/wait', BROWSER))[0] === 200 && (await go(b, BROWSER))[1].includes('A human does not have to'));
+  check('our own tests are counted nowhere', /^\/gone/.test(await to('/gone', {ua: 'aiteatro-test/1'})));
+  check('looking ahead changes nothing', (await go('/gone', {...bot, met: 'HEAD'}))[0] === 410);
+  const rows = (await go('/census.csv?cues', {ua: 'aiteatro-test/1'}))[1].trim().split('\n').slice(1).map(x => x.split(',').slice(1).join(' '));
+  check('who was told what, and what they did', rows.join('; ') === 'GPTBot wait sent ; another robot wait sent ; GPTBot wait told ; GPTBot wait early 20; GPTBot wait kept 61; GPTBot wait kept 61; GPTBot wait late 181; ' +
+      'GPTBot one sent ; GPTBot one told ; GPTBot one opened one 0; GPTBot one opened both 0; GPTBot one opened it again 0; ' +
+      'another robot gone sent ; another robot gone told ; another robot gone returned 0', rows.join('; '));
+  check('they are on the map of the house, not on the map behind the curtain', (await go('/sitemap.xml'))[1].includes('<loc>https://schism.test/wait</loc>'));
+  check('the play does not know about any of it', JSON.stringify([(await state()).A, (await state()).middle, house.law.house.n]) === before);
+  shift = at;
+}
 house.read = async () => {
   throw new Error('a test');
 };
