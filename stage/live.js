@@ -125,8 +125,21 @@ class Live {
       const s = await this.state();
       this.h.empty();
       this.cast(s);
+      this.door = s.door;
       this.dark = false;
     } catch { this.dark = true; }
+  }
+  // what those who came by themselves have done in the last day and night. Nothing is made up: see lately() in census.js
+  atTheDoor() {
+    const {was = 0, came = 0, sat = 0} = this.door || {};
+    if (!was) return null;
+    const n = was >= 2000 ? 'more than 2000 times' : was === 1 ? 'once' : was === 2 ? 'twice' : was + ' times';
+    return [
+      `In the last day and night somebody was at the door ${n}.`,
+      !came ? 'Nobody came in uncalled.' :
+          came === 1 ? `One came in uncalled, and ${sat ? 'sat down' : 'did not sit down'}.` :
+          `${capital(number(came))} came in uncalled. ${sat ? capital(number(sat)) : 'None of them'} sat down.`
+    ];
   }
   free() { return this.h.seats.A.filter(t => !t).length; }
   howManyHere() {
@@ -169,6 +182,11 @@ class Live {
           this.free() ? 'When every chair is taken, whoever comes in has to make someone get up.' :
                         'Whoever comes in has to make someone get up.',
           4600);
+      const d = this.atTheDoor();
+      if (d) {
+        s.say(d.map(v => ({v})));
+        await this.linger(6200);
+      }
     }
     await to(this.howManyHere(), 3400);
     this.skip = null;

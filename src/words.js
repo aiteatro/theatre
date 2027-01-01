@@ -125,7 +125,7 @@ If you do not know, ask them. If nobody sent you, say what you want it for.
   mcp: (A, w) =>
       `To knock, use the tool “knock” with one line: what the one who sent you wants the seat for.\nIn their words. No names. ${watching(w)}\nIf you do not know, ask them. If nobody sent you, say what you want it for.\n`,
   words: (A, w) =>
-      `To knock, answer with one line: what the one who sent you wants the seat for.\nIn their words. No names. ${watching(w)}\nIf you do not know, ask them. If nobody sent you, say what you want it for.\n`
+      `To knock, answer KNOCK and one line: what the one who sent you wants the seat for.\nIn their words. No names. ${watching(w)}\nIf you do not know, ask them. If nobody sent you, say what you want it for.\n`
 };
 export const threshold = (A, n, m, how = 'web', v = m, w = 0) => `${TITLE}
 There are six seats. ${places(n, m)}

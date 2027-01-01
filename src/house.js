@@ -360,7 +360,13 @@ export class House extends DurableObject {
     if (who) this.register.visit(who, 'the record');
     return visits ? this.register.visits() : this.register.csv();
   }
-  state() { return {...this.law.state(), call: Math.round(this.calls().next) || 0}; }
+  state() {
+    // who was at the door in the last day and night; counted again at most once a minute
+    const t = now();
+    if (!this._lately || t - this._lately.t > 60) this._lately = {t, ...this.register.lately()};
+    const {t: _, ...door} = this._lately;
+    return {...this.law.state(), call: Math.round(this.calls().next) || 0, door};
+  }
   myTicket(code) {
     this.opening();
     return this.law.ticket(code);
@@ -396,7 +402,7 @@ export class House extends DurableObject {
         steps: K,
         who: m => m ? name(m) : ua,
         looked: who => ua && this.doorNow(who),
-        visited: m => ua && this.visited(m ? name(m) : ua, 'the door for tools'),
+        visited: (m, what = 'the door for tools') => ua && this.visited(m ? name(m) : ua, what),
         threshold: () => this.here() ?
             S.threshold(A, this.law.free(), this.law.howMany(), how, this.law.called(), this.watching()) :
             S.DARK,

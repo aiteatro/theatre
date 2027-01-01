@@ -625,7 +625,7 @@ check('what the house may not repeat is not written down either', !disk().includ
   let m = await p('Hello');
   check(
       'A2A: to a greeting it tells what is on the door',
-      m.parts[0].text.includes('answer with one line') && m.role === 'ROLE_AGENT' && m.contextId, m);
+      m.parts[0].text.includes('answer KNOCK and one line') && m.role === 'ROLE_AGENT' && m.contextId, m);
   m = await p('a garden behind the last window', m.contextId);
   const c = m.contextId;
   check('A2A: a line knocks', /^[0-9a-f]{8}$/.test(c) && m.parts[0].text.includes('SIT'), m);
@@ -635,7 +635,7 @@ check('what the house may not repeat is not written down either', !disk().includ
   check(
       'A2A: it leaves',
       m.parts[0].text.startsWith('You left.') && house.law.happened.at(-1).said === 'Not like this.', m);
-  m = await p('窗外的雨停了,没有人回来', 'door-1');
+  m = await p('窗外的雨停了,没有人回来', 'door-0a1b2c3d');
   check('A2A: a line in writing without spaces knocks too', /^[0-9a-f]{8}$/.test(m.contextId), m);
   await p('LEAVE.', m.contextId);
   const s =

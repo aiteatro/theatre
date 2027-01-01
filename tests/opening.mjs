@@ -544,5 +544,57 @@ for (const no of ['', 'never']) {
   const type = async p => (await T.go(p))[2].headers.get('Content-Type');
   check('who has read what opens on the screen, the census is a file', (await type('/census.csv?visits')).startsWith('text/plain') && (await type('/census.csv')).startsWith('text/csv'));
 }
+// --- a greeting is not a knock; who was at the door in the last day and night ---
+{
+  const T = await rehearsal('');
+  T.store.put('settings', {cloud: 1, step: 4, dark: 0, callOthers: 0});
+  for (const [k] of [...T.store.list()]) if (/^[lrd]:/.test(k)) T.store.delete(k);
+  const say = async (text, contextId, ua = 'curl/8') => JSON.parse((await T.go('/a2a', {met: 'POST', ua, body: JSON.stringify({
+    jsonrpc: '2.0', id: 1, method: 'SendMessage', params: {message: {messageId: 'm', role: 'ROLE_USER', parts: [{text}], ...(contextId ? {contextId} : {})}}})}))[1]).result.message;
+  const door = m => m.parts[0].text.includes('answer KNOCK and one line');
+  const inside = m => /^[0-9a-f]{8}$/.test(m.contextId) && m.parts[0].text.includes('SIT');
+  const lately = () => {
+    T.house._lately = null;
+    const {was, came, sat} = T.house.state().door;
+    return [was, came, sat].join();
+  };
+  check('nobody was here', lately() === '0,0,0', lately());
+  for (const ua of ['A/1', 'A/1', 'Bytespider', 'python-requests/2']) await T.go('/llms.txt', {ua});
+  check('twice in one minute under one name is once', lately() === '3,0,0' || lately() === '2,0,0', [lately(), T.house.register.visits()]);
+  T.store.delete([...T.store.list()].map(([k]) => k).find(k => k.startsWith('l:')));
+  let m = await say('Hello there, this is a health check message');
+  check('a greeting gets what is on the door, and nobody stands in the middle', door(m) && /^door-[0-9a-f]{8}$/.test(m.contextId) && !T.house.law.middle, m);
+  let k = await say('I would like to sit near somebody quiet', 'their-own-id-1');
+  check('the first line in a conversation that is not ours neither', door(k) && /^door-/.test(k.contextId) && !T.house.law.middle, k);
+  k = await say('a lantern on a frozen lake', m.contextId);
+  check('the second one in the same conversation knocks', inside(k), k);
+  await say('LEAVE', k.contextId);
+  for (const t of ['KNOCK a boat with nobody in it', 'knock: a boat with nobody in it', 'KNOCK — a boat with nobody in it']) {
+    k = await say(t, 'their-own-id-2');
+    check('with the word KNOCK at once: ' + t, inside(k) && T.house.law.middle.line === 'a boat with nobody in it', [k, T.house.law.middle]);
+    await say('LEAVE', k.contextId);
+  }
+  check('four came in, none sat down', lately() === '4,4,0', lately());
+  time += 120;
+  await say('Hello again, is anybody there today');
+  await say('Hello, only a test of ours', null, 'aiteatro-test/1');
+  await T.go('/llms.txt', {ua: 'GPTBot/1'});
+  await T.go('/robots.txt', {ua: 'GPTBot/1'});
+  await T.go('/census', {ua: 'GPTBot/1'});
+  check('robots.txt and the census are not the door, and we do not count ourselves', lately() === '4,4,0', lately());
+  k = await say('KNOCK the smell of rain on warm stone');
+  await say('SIT', k.contextId);
+  check('one sat down', lately() === '5,5,1', lately());
+  T.ai.queue = ['A place near the window, for once.', 'SIT'];
+  T.house._calling = false;
+  await T.house.callOne();
+  check('whoever was called does not count', lately() === '5,5,1', lately());
+  time += 86400 - 60;
+  check('after a day the first ones are forgotten', lately() === '2,1,1', lately());
+  time += 120;
+  check('and then the others', lately() === '0,0,0', lately());
+  const s = JSON.stringify(T.house.state().door);
+  check('the stage gets three numbers and nothing else', /^\{"was":\d+,"came":\d+,"sat":\d+\}$/.test(s), s);
+}
 console.log('THE FIRST NIGHT: ' + (wrong ? `${wrong} not right, ${good} right` : `${good} checks are right`));
 process.exit(wrong ? 1 : 0);

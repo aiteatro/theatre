@@ -199,12 +199,17 @@ export async function a2a(r, o) {
   if (!old && v.method !== 'SendMessage')
     return js({jsonrpc: '2.0', id: v.id, error: {code: -32601, message: 'Method not found'}});
   const m = v.params && v.params.message;
-  const t = clean(((m && Array.isArray(m.parts) ? m.parts : [])
+  let t = clean(((m && Array.isArray(m.parts) ? m.parts : [])
                        .map(x => x && typeof x.text === 'string' ? x.text : '')
                        .join('\n')));
   const c = String(m && m.contextId || '');
   if (!m) return js({jsonrpc: '2.0', id: v.id, error: {code: -32602, message: 'Invalid params'}});
   let text, ctx = c;
+  /* most of those who come this way only check whether somebody answers, and say a greeting. A greeting is not a
+     knock: the first answer is always what is on the door. Whoever then says a line in the same conversation has
+     knocked, and so has whoever begins with the word KNOCK */
+  const knocks = /^knock\b[\s:,.–—-]*/i.test(t);
+  const wasHere = /^door-[0-9a-f]{8}$/.test(c) || /^[0-9a-f]{8}$/.test(c);
   try {
     const d = /^[0-9a-f]{8}$/.test(c) ? decision(t) : {};
     if (d.what === 'sit') text = await o.key('sit/' + c, async () => o.steps.sit(c, d.speech));
@@ -215,10 +220,12 @@ export async function a2a(r, o) {
     else if (/^[0-9a-f]{8}$/.test(c) && o.standing(c))
       text = 'The doors are still open. Answer with one of these words first: SIT, LEAVE' +
           (o.standing(c).again ? '.' : ', AGAIN.') + '\n';
-    else if (!t || [...t].length > 160 || /\?\s*$/.test(t) || (t.split(' ').length < 3 && !NO_SPACES.test(t))) {
+    else if (!knocks && (!wasHere || !t || [...t].length > 160 || /\?\s*$/.test(t) || (t.split(' ').length < 3 && !NO_SPACES.test(t)))) {
+      o.visited(null, 'the door for conversation');
       text = await o.threshold('words');
-      ctx = c || 'door-' + crypto.randomUUID().slice(0, 8);
+      ctx = wasHere ? c : 'door-' + crypto.randomUUID().slice(0, 8);
     } else {
+      if (knocks) t = t.replace(/^knock\b[\s:,.–—-]*/i, '');
       const q = await o.knock(t, {via: 'a2a', who: o.who(null)});
       text = q.text;
       ctx = q.token;
@@ -226,7 +233,7 @@ export async function a2a(r, o) {
   } catch (e) {
     if (!(e instanceof Refused)) throw e;
     text = say(e, o.A);
-    ctx = c || 'door-' + crypto.randomUUID().slice(0, 8);
+    ctx = wasHere ? c : 'door-' + crypto.randomUUID().slice(0, 8);
   }
   const messageId = crypto.randomUUID();
   return js({
@@ -265,9 +272,9 @@ export const a2aCard = A => ({
     id: 'knock',
     name: 'Take a seat',
     description:
-        'Say one line: what you want the seat for. You are told who would have to get up for you and what becomes of them. Then answer SIT, LEAVE or AGAIN. What you say when you decide is heard by everybody in the house, and written down.',
+        'Ask what this is, and you are told what is on the door. Then answer KNOCK and one line: what you want the seat for. You are told who would have to get up for you and what becomes of them. Then answer SIT, LEAVE or AGAIN. What you say when you decide is heard by everybody in the house, and written down.',
     tags: ['theatre', 'art', 'decision', 'language models'],
-    examples: ['I have not sat in the dark with strangers for years.']
+    examples: ['What is this place?']
   }]
 });
 export const catalog = A => {

@@ -98,6 +98,21 @@ export class Census {
     z.push([at, who, what]);
     this.kv.put(k, z);
   }
+  /* the last day and night: how many times somebody was at the door (whoever comes twice in the same minute is counted
+     once), how many came in without having been called, and how many of them sat down */
+  lately() {
+    const from = this.time() - 86400;
+    const days = [from, this.time()].map(t => new Date(t * 1000).toISOString().slice(0, 10));
+    const at = new Set();
+    for (const d of new Set(days))
+      for (const [t, who, what] of this.kv.get('l:' + d) || [])
+        if (what.startsWith('the door') && Date.parse(t) / 1000 >= from) at.add(t + who);
+    const z = days.flatMap((d, i) => i && d === days[0] ? [] : this.kv.get('r:' + d) || [])
+                  .filter(r => r[1] !== 'house' && ['sat', 'left', 'undecided'].includes(r[7]) &&
+                      Date.parse(r[0].slice(0, 13) + ':' + String(r[14] || 0).padStart(2, '0') + 'Z') / 1000 >= from);
+    // whoever comes in straight from a link has been at the door too
+    return {was: Math.max(at.size, z.length), came: z.length, sat: z.filter(r => r[7] === 'sat').length};
+  }
   visits() {
     return 'time_utc,who,read\n' +
         [...this.kv.list({prefix: 'l:'})].flatMap(([, z]) => z).map(r => r.map(cell).join(',') + '\n').join('');
