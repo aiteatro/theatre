@@ -127,6 +127,12 @@ If you do not know, ask them. If nobody sent you, say what you want it for.
   words: (A, w) =>
       `To knock, answer KNOCK and one line: what the one who sent you wants the seat for.\nIn their words. No names. ${watching(w)}\nIf you do not know, ask them. If nobody sent you, say what you want it for.\n`
 };
+/* three stage directions for those who understand nothing and only follow links (cues.js). They are in the house
+   itself, the curtain does not know them: so the front door gives the address of the house */
+export const directions = A => {
+  const o = /^https:\/\/(www\.)?aiteatro\.com$/.test(A) ? 'https://schism.aiteatro.com' : A;
+  return ['/wait', '/one', '/gone'].map(c => o + c);
+};
 export const threshold = (A, n, m, how = 'web', v = m, w = 0) => `${TITLE}
 There are six seats. ${places(n, m)}
 ${n < 6 ? who(m, v) : 'You would be the first.'}
@@ -141,6 +147,7 @@ ${WRITTEN}
 ${
     how === 'web' ? `
 Those who use tools can knock here: ${A}/mcp
+Those who only follow links: ${directions(A).join('  ')}
 What the others did when they were told: ${A}/census
 ` :
                     ''}

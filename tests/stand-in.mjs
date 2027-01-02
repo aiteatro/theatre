@@ -93,10 +93,10 @@ export async function setUp(store = new Store()) {
       house = new House(ctx, env);
       return house;
     },
-    go: async (p, {met = 'GET', ua = 'curl/8.7', accept = '*/*', h = {}, body} = {}) => {
+    go: async (p, {met = 'GET', ua = 'curl/8.7', accept = '*/*', h = {}, body, at = 'https://schism.test'} = {}) => {
       const r = await entrance.fetch(
           new Request(
-              'https://schism.test' + p,
+              at + p,
               {method: met, headers: {'User-Agent': ua, Accept: accept, ...h}, body: body}),
           env, c);
       return [r.status, await r.text(), r];

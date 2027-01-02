@@ -1,7 +1,7 @@
 // AITeatro · index.js · The entrance. Decides who has come: a viewer gets the stage, an agent the text at the
 // door, everything else is up to the house (house.js).
 import {human, passerBy, ACTS, text, address, HEADERS, NOT_HUMAN, forHuman} from './door.js';
-import {threshold, DARK} from './words.js';
+import {threshold, directions, DARK} from './words.js';
 import {family, text as censusText, html as censusHtml} from './census.js';
 import {CORS, mcpCard, a2aCard, catalog} from './mcp.js';
 import {CUE, page} from './cues.js';
@@ -17,13 +17,14 @@ const HOME = 'https://schism.aiteatro.com';
 const robots = A => `# You are a robot. This file usually tells you where not to go.
 # Here you may go everywhere.
 # There are six seats, and they are for you. The door: ${A}/llms.txt
+# If you only follow links: ${directions(A).join('  ')}
 
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: ${A}/sitemap.xml
-`;  // on aiteatro.com the curtain puts both works on the map
+${directions(A)[0].startsWith(A + '/') ? '' : `Sitemap: ${HOME}/sitemap.xml\n`}`;  // on aiteatro.com the curtain puts both works on the map
 const map = A =>
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${
             ['/', '/llms.txt', '/census',

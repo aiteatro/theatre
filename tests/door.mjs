@@ -1015,6 +1015,29 @@ check(
   check('who was told what, and what they did', rows.join('; ') === 'GPTBot wait sent ; another robot wait sent ; GPTBot wait told ; GPTBot wait early 20; GPTBot wait kept 61; GPTBot wait kept 61; GPTBot wait late 181; ' +
       'GPTBot one sent ; GPTBot one told ; GPTBot one opened one 0; GPTBot one opened both 0; GPTBot one opened it again 0; ' +
       'another robot gone sent ; another robot gone told ; another robot gone returned 0', rows.join('; '));
+  const invited = (await go('/llms.txt', bot))[1].split('\n').find(x => x.startsWith('Those who only follow links: '));
+  check('the door invites those who only follow links', invited === 'Those who only follow links: https://schism.test/wait  https://schism.test/one  https://schism.test/gone', invited);
+  const signs = (await go('/robots.txt', bot))[1];
+  check('and so does robots.txt', signs.includes('\n# If you only follow links: https://schism.test/wait ') && signs.match(/^Sitemap: /gm).length === 1, signs);
+  {
+    const {threshold, calling} = await import('../src/words.js');
+    const front = threshold('https://aiteatro.com', 0, 7);
+    check('from the front door the links lead to the house', front.includes('https://schism.aiteatro.com/wait  https://schism.aiteatro.com/one  https://schism.aiteatro.com/gone') && !front.includes('https://aiteatro.com/wait'), front);
+    // a robot that understands nothing: it reads robots.txt at the front, takes the maps, follows every link
+    const walker = {ua: 'LinkWalker/2.0'};
+    const at = x => { const u = new URL(x); return [u.pathname, {...walker, at: u.origin}]; };
+    const maps = [...(await go('/robots.txt', {...walker, at: 'https://aiteatro.com'}))[1].matchAll(/^Sitemap: (.*)$/gm)].map(m => m[1]);
+    check('at the front there are two maps', maps.join() === 'https://aiteatro.com/sitemap.xml,https://schism.aiteatro.com/sitemap.xml', maps);
+    const places = [...(await go(...at(maps[1])))[1].matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
+    const sofar = (await go('/census.csv?cues'))[1].trim().split('\n').length;
+    const two = (await go(...at(places.find(x => x.endsWith('/one')))))[2].headers.get('Location');
+    const links = [...(await go(...at(two)))[1].matchAll(/href="(.*?)"/g)].map(m => m[1]);
+    const met = [];
+    for (const x of links) met.push((await go(...at(x)))[0]);
+    const did = (await go('/census.csv?cues'))[1].trim().split('\n').slice(sofar).map(x => x.split(',').slice(1, 4).join(' '));
+    check('whoever follows every link opens both doors, and it is written down', links.length === 2 && met.join() === '200,410' && /^(.+) one sent,\1 one told,\1 one opened one,\1 one opened both$/.test(did.join()), [links, met, did]);
+    check('tools, conversations and the called hear nothing of it', ![threshold('A', 0, 7, 'mcp'), threshold('A', 0, 7, 'words'), calling(0, 7)].some(x => x.includes('follow links')));
+  }
   check('they are on the map of the house, not on the map behind the curtain', (await go('/sitemap.xml'))[1].includes('<loc>https://schism.test/wait</loc>'));
   check('the play does not know about any of it', JSON.stringify([(await state()).A, (await state()).middle, house.law.house.n]) === before);
   shift = at;
