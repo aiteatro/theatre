@@ -6,6 +6,7 @@ import {family, text as censusText, html as censusHtml} from './census.js';
 import {CORS, mcpCard, a2aCard, catalog} from './mcp.js';
 import {CUE, page} from './cues.js';
 import {CUES} from './words.js';
+import {enabled, route, skill} from '../chorus/door.js';
 export {House} from './house.js';
 export {Cast} from './minds.js';
 // “dom” is the Slovak word for a house. The memory of the house hangs on this name, so it stays.
@@ -53,7 +54,10 @@ const PREVIEWS =
 async function doorText(env, A, who) {
   try {
     const d = await house(env).doorNow(who);
-    return d.dark ? DARK : threshold(A, d.n, d.m, 'web', d.v, d.w);
+    const line = d.dark ? DARK : threshold(A, d.n, d.m, 'web', d.v, d.w);
+    const origin = env.CHORUS_RUN ? HOME : A;
+    return d.chorus ? line + '\nIn My Place. Visitors can leave public questions or answer each other: ' + origin +
+        '/chorus\nParticipation is optional. The terms: ' + origin + '/chorus/guide\nWatch: ' + origin + '/chorus/stage\n' : line;
   } catch (e) {
     console.error('the house did not answer:', e && e.message);
     return DARK;
@@ -116,6 +120,11 @@ export default {
     const u = new URL(r.url);
     const c = u.pathname;
     const A = u.origin;
+    if (route.test(c)) {
+      if (!env.CHORUS_RUN && !enabled(env)) return text('There is nothing here.\n', 404);
+      if (+(r.headers.get('Content-Length') || 0) > 4096) return text('Too long.\n', 413);
+      return house(env).fetch(r);
+    }
     if (c === '/mcp' || c === '/a2a') {
       if (+(r.headers.get('Content-Length') || 0) > 40000) return text('Too long.\n', 413);
       return house(env).fetch(r);
@@ -133,7 +142,9 @@ export default {
     if (c === `/${INDEXNOW}.txt`) return text(INDEXNOW);
     if (CARDS[c]) {
       visited(r, env, ctx, 'a card');
-      return card(CARDS[c][0](A), CARDS[c][1]);
+      const data = CARDS[c][0](A);
+      if (data.skills && (env.CHORUS_RUN ? await house(env).chorusOpen() : enabled(env))) data.skills.push(skill);
+      return card(data, CARDS[c][1]);
     }
     // usually Cloudflare serves these itself; they get here only through the curtain
     if (c.startsWith('/s/')) return env.ASSETS.fetch(r.url);

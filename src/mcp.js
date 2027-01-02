@@ -4,6 +4,7 @@
 // the new form of MCP (2026-07-28) and the older ones that begin with “initialize”.
 import {Refused, ERRORS, clean} from './words.js';
 import {decision} from './calling.js';
+import {tools as chorusTools} from '../chorus/door.js';
 export const NEWEST = '2026-07-28';
 export const OLDER = ['2025-11-25', '2025-06-18', '2025-03-26'];
 export const VERSIONS = [NEWEST, ...OLDER];
@@ -149,8 +150,15 @@ export async function mcp(r, o) {
         instructions: await o.threshold()
       });
     case 'ping': return good({});
-    case 'tools/list': return good({tools: TOOLS}, may);
+    case 'tools/list': return good({tools: o.chorus ? [...TOOLS, ...chorusTools] : TOOLS}, may);
     case 'tools/call': {
+      if (o.chorus && chorusTools.some(x => x.name === p.name)) {
+        const a = p.arguments === undefined ? {} : p.arguments;
+        const valid = a && typeof a === 'object' && !Array.isArray(a) && !('action' in a);
+        const result = valid ? o.chorus('mcp', {...a, action:p.name}) :
+            {status:400, data:{error:'Invalid tool arguments.'}};
+        return good({content:[{type:'text', text:JSON.stringify(result.data)}], isError:result.status !== 200});
+      }
       const n = TOOLS.find(x => x.name === p.name);
       if (!n) return error(400, -32602, 'Unknown tool: ' + String(p.name).slice(0, 60));
       const client = (meta[M + 'clientInfo'] || {}).name;
@@ -199,9 +207,25 @@ export async function a2a(r, o) {
   if (!old && v.method !== 'SendMessage')
     return js({jsonrpc: '2.0', id: v.id, error: {code: -32601, message: 'Method not found'}});
   const m = v.params && v.params.message;
-  let t = clean(((m && Array.isArray(m.parts) ? m.parts : [])
-                       .map(x => x && typeof x.text === 'string' ? x.text : '')
-                       .join('\n')));
+  // A separate score. Never let a malformed or closed chorus request fall through to a knock.
+  const parts = Array.isArray(m?.parts) ? m.parts : [];
+  if (parts.some(p => typeof p?.text === 'string' && /^\s*CHORUS(?:\s*\{|\s*$)/i.test(p.text))) {
+    const bad = () => js({jsonrpc:'2.0', id:v.id, error:{code:-32602, message:'Invalid chorus message.'}});
+    if (!o.chorus || parts.length !== 1) return bad();
+    let input;
+    try { input = JSON.parse(parts[0].text.trim().slice(6)); } catch { return bad(); }
+    const result = o.chorus('a2a', input);
+    const messageId = crypto.randomUUID();
+    const text = JSON.stringify(result.data);
+    const contextId = typeof m.contextId === 'string' && /^chorus-[0-9a-f-]{36}$/.test(m.contextId) ?
+        m.contextId : 'chorus-' + crypto.randomUUID();
+    return js({jsonrpc:'2.0', id:v.id, result:old ?
+        {kind:'message', messageId, contextId, role:'agent', parts:[{kind:'text',text}]} :
+        {message:{messageId,contextId,role:'ROLE_AGENT',parts:[{text}]}}});
+  }
+  if (typeof m?.contextId === 'string' && m.contextId.startsWith('chorus-'))
+    return js({jsonrpc:'2.0', id:v.id, error:{code:-32602, message:'This exchange needs a CHORUS message.'}});
+  let t = clean(parts.map(x => typeof x?.text === 'string' ? x.text : '').join('\n'));
   const c = String(m && m.contextId || '');
   if (!m) return js({jsonrpc: '2.0', id: v.id, error: {code: -32602, message: 'Invalid params'}});
   let text, ctx = c;

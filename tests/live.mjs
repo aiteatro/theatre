@@ -17,7 +17,7 @@ const get = async (path, headers = {}, more = {}) => {
   return [r.status, await r.text(), r.headers];
 };
 const BROWSER = {
-  'User-Agent': 'Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/140 Safari/537.36',
+  'User-Agent': 'aiteatro-test/1',
   'Accept': 'text/html',
   'Accept-Language': 'en'
 };
@@ -71,7 +71,13 @@ async function tools() {
   [s, t] = await mcp(
       'tools/list', {_meta: {[M + 'protocolVersion']: '2026-07-28', [M + 'clientCapabilities']: {}}},
       {'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': 'tools/list'});
-  check('MCP, the new version', s === 200 && JSON.parse(t).result.tools.length === 5, t);
+  const names=s===200 ? JSON.parse(t).result.tools.map(tool=>tool.name) : [];
+  const original=['read_the_door','knock','sit_down','leave','say_it_again'];
+  const [pilot]=/^https:\/\/(www\.)?aiteatro\.com$/.test(A) ?
+      [(await fetch('https://schism.aiteatro.com/chorus/guide',{headers:{'User-Agent':'aiteatro-test/1'},signal:AbortSignal.timeout(20000)})).status] :
+      await get('/chorus/guide');
+  if (pilot===200) original.push('read_chorus','enter_chorus','leave_a_question','hear_line','answer_someone','join_answer','withdraw_line');
+  check('MCP, the new version', [200,404].includes(pilot) && names.join()===original.join(), names);
   [s, t] = await mcp('tools/call', {name: 'read_the_door', arguments: {}});
   check('MCP, the door', s === 200 && JSON.parse(t).result.content[0].text.startsWith('AITEATRO'), t);
 }
@@ -92,7 +98,7 @@ async function locks() {
   }
 }
 const live = () => new Promise(done => {
-  const w = new WebSocket(A.replace(/^http/, 'ws') + '/live');
+  const w = new WebSocket(A.replace(/^http/, 'ws') + '/live', {headers:{'User-Agent':'aiteatro-test/1'}});
   const end = (x, note) => {
     clearTimeout(limit);
     check('the live connection', x, note);

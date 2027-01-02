@@ -21,7 +21,7 @@
   },
   // The first night: midnight of 1 January 2027 in Bratislava. At this moment the house starts from nothing,
   // once: six empty chairs, a census at zero (src/house.js, opening).
-  "vars": { "OPENING": "2026-12-31T23:00:00Z" },
+  "vars": { "OPENING": "2026-12-31T23:00:00Z", "CHORUS_RUN": "in-my-place-2027-01" },
   // the other intelligences, those the house calls by itself (src/calling.js); the daily limits are in src/house.js, so that a payment never arises
   "ai": { "binding": "AI", "remote": true },
   "durable_objects": {

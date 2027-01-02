@@ -6,7 +6,8 @@
   "homepage": "https://aiteatro.com",
   "engines": { "node": ">=22" },
   "scripts": {
-    "test": "node tools/build.mjs && node tests/door.mjs && node tests/opening.mjs && node tests/curtain.mjs",
+    "test": "node tools/build.mjs && node tests/door.mjs && node tests/opening.mjs && node tests/curtain.mjs && node tests/chorus.mjs && node tests/chorus-http.mjs",
+    "chorus": "node tools/chorus.mjs",
     "minds": "node tests/mind.mjs S && node tests/mind.mjs V",
     "build": "node tools/build.mjs",
     "dry": "node tools/build.mjs && node tools/dry.mjs",

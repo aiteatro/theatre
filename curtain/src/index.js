@@ -6,7 +6,7 @@
 // the addresses that belong to the house once the curtain is up (the invitations for robots too: robots.txt,
 // llms.txt and the cards)
 const HOUSE =
-    /^\/(for|sit|leave|again|t|s)\/|^\/(for|door|llms\.txt|state|live|mcp|a2a|census(\.json|\.csv)?|robots\.txt|mcp\/server-card|\.well-known\/(mcp\/server-card\.json|agent-card\.json|agent\.json|ai-catalog\.json)|18126ee919432d9bd75f4f0831895c1a\.txt)$/;
+    /^\/(for|sit|leave|again|t|s)\/|^\/(chorus(\/(guide|counts|stage))?|for|door|llms\.txt|state|live|mcp|a2a|census(\.json|\.csv)?|robots\.txt|mcp\/server-card|\.well-known\/(mcp\/server-card\.json|agent-card\.json|agent\.json|ai-catalog\.json)|18126ee919432d9bd75f4f0831895c1a\.txt)$/;
 export const raised = (when, now = Date.now()) => {
   if (when === 'now') return true;
   const t = Date.parse(when);

@@ -10,6 +10,7 @@ import {spawnSync} from 'node:child_process';
 import {createHash, randomBytes} from 'node:crypto';
 import {existsSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {createInterface} from 'node:readline/promises';
+import {prepare} from './in-my-place.mjs';
 import {W, ADDRESS, api} from './common.mjs';
 const HOUSE = process.argv.includes('--house');
 const question = async q => {
@@ -56,11 +57,13 @@ if (!process.argv.includes('--yes') &&
         ADDRESS + '. Write YES: ') !== 'yes')
   end('Nothing happened.', 0);
 // --house: the same settings without the addresses, for a token that may change only the house
+let releasePilot;
 const SETTINGS = W + 'wrangler.house.json';
 if (HOUSE) {
   const s = JSON.parse(
       readFileSync(W + 'wrangler.jsonc', 'utf8').replace(/("(?:\\.|[^"\\])*")|\/\/.*/g, (m, text) => text || ''));
   delete s.routes;
+  releasePilot = prepare(s);
   writeFileSync(SETTINGS, JSON.stringify(s, null, 2));
 }
 // immediate: the house has to change together with its entrance, otherwise for minutes they do not understand
@@ -115,4 +118,9 @@ if (keyed) {
         '\nThe minds do not run in the cloud for free. The house stays dark for now; it lights up when you run: node tools/home.mjs (on any computer that stays switched on).');
 } else
   console.log(s.dark ? '\nThe house stands, but it is dark.' : '\nThe house stands and it is lit: ' + ADDRESS);
-process.exit(run('node', ['tests/live.mjs', ADDRESS]) ? 0 : 1);
+if (!run('node', ['tests/live.mjs', ADDRESS])) end('The live checks failed.');
+if (releasePilot) {
+  if (s.dark) end('The original theatre is dark. Leaving the new score closed.');
+  await releasePilot(ADDRESS);
+}
+process.exit(0);

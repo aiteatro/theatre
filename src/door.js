@@ -8,7 +8,7 @@ export const ACTS = /^\/(for|sit|leave|again)(\/|$)/;
 // not.
 export function human(r) {
   const ua = r.headers.get('User-Agent') || '';
-  return (r.headers.get('Accept') || '').includes('text/html') && ua.includes('Mozilla/') &&
+  return (r.headers.get('Accept') || '').includes('text/html') && (ua.includes('Mozilla/') || ua === 'aiteatro-test/1') &&
       (!['', '*'].includes((r.headers.get('Accept-Language') || '').trim()) ||
        r.headers.has('Sec-Fetch-Dest')) &&
       !/bot\b|crawl|spider|fetch|python|curl|node/i.test(ua) && !AGENT.test(ua);

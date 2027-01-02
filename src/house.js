@@ -14,6 +14,9 @@ import {Census, family, name} from './census.js';
 import {Book} from './book.js';
 import {mcp, a2a} from './mcp.js';
 import {Cues, CUE, page} from './cues.js';
+import {enabled, route, interfaceFor, http} from '../chorus/door.js';
+import {windowFor, checkStorage, release, stop} from '../chorus/release.js';
+import {endOf, sweep, LAST, removeLine} from '../chorus/play.js';
 const now = () => Date.now() / 1000;
 const today = () => new Date().toISOString().slice(0, 10);
 // of the 13,000 GB·s a day that the account has for free, the house takes at most this much
@@ -316,6 +319,8 @@ export class House extends DurableObject {
       }
     } catch (e) { console.error('alarm:', e && e.message); } finally {
       const when = [...this.kv.list({prefix: 'a:'})].map(([, o]) => o.until);
+      const chorusWake = sweep(this.kv, endOf(windowFor(this)), now());
+      if (chorusWake) when.push(chorusWake);
       const q = this.law.middle;
       const d = this.calls().next;
       if (q) when.push(q.until);
@@ -337,7 +342,7 @@ export class House extends DurableObject {
         this.law.event('looked');
       }
     }
-    return {dark: !this.here(), n: this.law.free(), m: this.law.howMany(), v: this.law.called(), w: this.watching()};
+    return {chorus:this.chorusOpen(), dark: !this.here(), n: this.law.free(), m: this.law.howMany(), v: this.law.called(), w: this.watching()};
   }
   // somebody who is not a human has read something else: robots.txt, a card, the census
   visited(who, what) {
@@ -373,6 +378,8 @@ export class House extends DurableObject {
     this.opening();
     return this.law.ticket(code);
   }
+  rehearseChorus() { return checkStorage(this); }
+  chorusOpen() { return enabled(windowFor(this)); }
   async fetch(r) {
     this.opening();
     const u = new URL(r.url);
@@ -383,6 +390,7 @@ export class House extends DurableObject {
       this._greeted(b, u.searchParams.get('since'));
       return new Response(null, {status: 101, webSocket: a});
     }
+    if (u.pathname === '/_/chorus-release') return release(this,r);
     if (u.pathname.startsWith('/_/')) return this.manage(r, u);
     if (u.pathname === '/state')
       return new Response(JSON.stringify(this.state()), {
@@ -395,6 +403,10 @@ export class House extends DurableObject {
     const ip = r.headers.get('CF-Connecting-IP') || '';
     const ua = family(r.headers.get('User-Agent'));
     const A = u.origin;
+    if (route.test(u.pathname)) {
+      if (!this.chorusOpen()) return text('There is nothing here.\n', 404);
+      return http(r, interfaceFor(this, r, ua, ip));
+    }
     if (CUE.test(u.pathname)) return page(new Cues(this.kv, now).step(u.pathname, ua, A));
     if (u.pathname === '/mcp' || u.pathname === '/a2a') {
       const how = u.pathname === '/mcp' ? 'mcp' : 'words';
@@ -403,6 +415,7 @@ export class House extends DurableObject {
         A,
         key: this.key,
         steps: K,
+        chorus: this.chorusOpen() ? interfaceFor(this, r, ua, ip) : null,
         who: m => m ? name(m) : ua,
         looked: who => ua && this.doorNow(who),
         visited: (m, what = 'the door for tools') => ua && this.visited(m ? name(m) : ua, what),
@@ -552,9 +565,12 @@ export class House extends DurableObject {
         calls: this.calls(),
         census: this.census()
       });
+    if (what === 'chorus-last') return js(this.kv.get(LAST) || null);
     if (what === 'book') return js(this.book.read());
     if (r.method !== 'POST') return js({error: 'POST'}, 405);
     const v = await r.json().catch(() => ({}));
+    if (what === 'chorus-stop') return js({closed:stop(this)});
+    if (what === 'chorus-remove') return js({removed:removeLine(this.kv, v?.target)});
     if (what === 'read') {
       const t = now();
       try {
