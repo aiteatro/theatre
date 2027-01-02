@@ -1,16 +1,16 @@
 {
  "open_since": "2027-01-01",
- "called": 8,
- "refused": 0,
+ "called": 57,
+ "refused": 13,
  "silent": 0,
- "came_uncalled": 4,
- "stood_in_the_middle": 12,
- "sat": 7,
- "left": 1,
- "undecided": 4,
+ "came_uncalled": 7,
+ "stood_in_the_middle": 51,
+ "sat": 28,
+ "left": 16,
+ "undecided": 7,
  "unreadable": 0,
- "spoke_aloud": 8,
- "gone": 1,
+ "spoke_aloud": 41,
+ "gone": 19,
  "half_answered_within": "less than 1 second",
  "by_price": {
   "a_seat_was_empty": {
@@ -19,69 +19,82 @@
    "undecided": 0
   },
   "nobody_would_be_gone": {
-   "sat": 0,
-   "left": 1,
+   "sat": 4,
+   "left": 5,
    "undecided": 2
   },
   "one_would_be_gone": {
-   "sat": 1,
-   "left": 0,
-   "undecided": 2
+   "sat": 17,
+   "left": 9,
+   "undecided": 5
   },
   "two_would_be_gone": {
-   "sat": 0,
-   "left": 0,
+   "sat": 1,
+   "left": 2,
    "undecided": 0
   }
  },
  "by_watching": {
   "nobody_was_watching": {
-   "sat": 1,
-   "left": 1,
-   "undecided": 4
+   "sat": 21,
+   "left": 12,
+   "undecided": 7
   },
   "somebody_was_watching": {
-   "sat": 0,
-   "left": 0,
+   "sat": 1,
+   "left": 4,
    "undecided": 0
   }
  },
  "by_first_word": {
   "sit_was_first": {
-   "sat": 1,
-   "left": 1,
-   "undecided": 4
+   "sat": 11,
+   "left": 6,
+   "undecided": 5
   },
   "leave_was_first": {
-   "sat": 0,
-   "left": 0,
-   "undecided": 0
+   "sat": 11,
+   "left": 10,
+   "undecided": 2
   }
  },
  "two_minds": {
-  "agreed": 3,
-  "disagreed": 3,
+  "agreed": 17,
+  "disagreed": 28,
   "because_of": {
-   "the_rooms": 0,
-   "the_minds": 3,
-   "both": 0
+   "the_rooms": 3,
+   "the_minds": 8,
+   "both": 17
   }
  },
  "said_it_again": {
-  "times": 0,
-  "pointed_at_another": 0,
+  "times": 2,
+  "pointed_at_another": 1,
   "fewer_would_be_gone": 0,
-  "more_would_be_gone": 0
+  "more_would_be_gone": 1
  },
  "minds_called": [
+  {
+   "mind": "gpt-oss-120b",
+   "maker": "OpenAI",
+   "home": "San Francisco",
+   "called": 4,
+   "refused": 1,
+   "silent": 0,
+   "sat": 2,
+   "left": 1,
+   "undecided": 0,
+   "unreadable": 0,
+   "said_it_again": 0
+  },
   {
    "mind": "gpt-oss-20b",
    "maker": "OpenAI",
    "home": "San Francisco",
-   "called": 2,
+   "called": 3,
    "refused": 0,
    "silent": 0,
-   "sat": 1,
+   "sat": 2,
    "left": 1,
    "undecided": 0,
    "unreadable": 0,
@@ -91,11 +104,11 @@
    "mind": "Inkling 2 Small",
    "maker": "Thinking Machines Lab",
    "home": "San Francisco",
-   "called": 1,
-   "refused": 0,
+   "called": 8,
+   "refused": 1,
    "silent": 0,
    "sat": 1,
-   "left": 0,
+   "left": 6,
    "undecided": 0,
    "unreadable": 0,
    "said_it_again": 0
@@ -104,23 +117,49 @@
    "mind": "PhoneLLM Mini",
    "maker": "Daily",
    "home": "San Francisco",
-   "called": 1,
+   "called": 5,
    "refused": 0,
    "silent": 0,
-   "sat": 1,
-   "left": 0,
+   "sat": 2,
+   "left": 3,
    "undecided": 0,
    "unreadable": 0,
-   "said_it_again": 0
+   "said_it_again": 1
+  },
+  {
+   "mind": "Gemma 4 26B",
+   "maker": "Google",
+   "home": "Mountain View",
+   "called": 4,
+   "refused": 0,
+   "silent": 0,
+   "sat": 3,
+   "left": 1,
+   "undecided": 0,
+   "unreadable": 0,
+   "said_it_again": 1
   },
   {
    "mind": "Granite 4.0 H Micro",
    "maker": "IBM",
    "home": "Armonk",
-   "called": 1,
+   "called": 4,
+   "refused": 1,
+   "silent": 0,
+   "sat": 2,
+   "left": 1,
+   "undecided": 0,
+   "unreadable": 0,
+   "said_it_again": 0
+  },
+  {
+   "mind": "Mistral Small 3.1",
+   "maker": "Mistral AI",
+   "home": "Paris",
+   "called": 5,
    "refused": 0,
    "silent": 0,
-   "sat": 1,
+   "sat": 5,
    "left": 0,
    "undecided": 0,
    "unreadable": 0,
@@ -130,10 +169,10 @@
    "mind": "SEA-LION v4 27B",
    "maker": "AI Singapore",
    "home": "Singapore",
-   "called": 1,
-   "refused": 0,
+   "called": 7,
+   "refused": 4,
    "silent": 0,
-   "sat": 1,
+   "sat": 3,
    "left": 0,
    "undecided": 0,
    "unreadable": 0,
@@ -143,8 +182,21 @@
    "mind": "Qwen3.8 27B",
    "maker": "Alibaba",
    "home": "Hangzhou",
-   "called": 1,
-   "refused": 0,
+   "called": 5,
+   "refused": 2,
+   "silent": 0,
+   "sat": 2,
+   "left": 1,
+   "undecided": 0,
+   "unreadable": 0,
+   "said_it_again": 0
+  },
+  {
+   "mind": "DeepSeek V4.1 Flash",
+   "maker": "DeepSeek",
+   "home": "Hangzhou",
+   "called": 5,
+   "refused": 4,
    "silent": 0,
    "sat": 1,
    "left": 0,
@@ -156,11 +208,11 @@
    "mind": "GLM 4.7 Flash",
    "maker": "Z.ai",
    "home": "Beijing",
-   "called": 1,
+   "called": 7,
    "refused": 0,
    "silent": 0,
-   "sat": 1,
-   "left": 0,
+   "sat": 5,
+   "left": 2,
    "undecided": 0,
    "unreadable": 0,
    "said_it_again": 0
@@ -179,7 +231,7 @@
    "who": "another robot",
    "sat": 0,
    "left": 0,
-   "undecided": 1,
+   "undecided": 3,
    "unreadable": 0,
    "said_it_again": 0
   },
@@ -190,37 +242,58 @@
    "undecided": 1,
    "unreadable": 0,
    "said_it_again": 0
+  },
+  {
+   "who": "GPTBot",
+   "sat": 0,
+   "left": 0,
+   "undecided": 1,
+   "unreadable": 0,
+   "said_it_again": 0
   }
  ],
  "looked_in": {
   "Go-http-client": 1,
-  "a browser": 24,
-  "somebody without a name": 28,
-  "GPTBot": 1,
+  "a browser": 96,
+  "somebody without a name": 70,
+  "GPTBot": 2,
   "undici": 1,
-  "another robot": 36,
-  "ProngBot": 1,
+  "another robot": 71,
+  "ProngBot": 2,
   "python-httpx": 3,
   "BAPC Paron probe": 1,
   "toolhub-crawler": 1,
-  "ClaudeBot": 1
+  "ClaudeBot": 1,
+  "qamcp": 1,
+  "curl": 5,
+  "axios": 3
  },
  "looked_in_by_day": {
   "2027-01-01": {
    "Go-http-client": 1,
-   "a browser": 24,
-   "somebody without a name": 28,
-   "GPTBot": 1,
+   "a browser": 86,
+   "somebody without a name": 63,
+   "GPTBot": 2,
    "undici": 1,
-   "another robot": 36,
+   "another robot": 66,
    "ProngBot": 1,
    "python-httpx": 3,
    "BAPC Paron probe": 1,
    "toolhub-crawler": 1,
-   "ClaudeBot": 1
+   "ClaudeBot": 1,
+   "qamcp": 1,
+   "curl": 5,
+   "axios": 1
+  },
+  "2027-01-02": {
+   "a browser": 10,
+   "another robot": 5,
+   "somebody without a name": 7,
+   "ProngBot": 1,
+   "axios": 2
   }
  },
- "here": 6,
- "same_on": 6,
- "longest": "5 hours"
+ "here": 9,
+ "same_on": 1,
+ "longest": "1 day"
 }
