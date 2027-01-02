@@ -1,15 +1,15 @@
 {
  "open_since": "2027-01-01",
- "called": 57,
- "refused": 13,
+ "called": 59,
+ "refused": 14,
  "silent": 0,
  "came_uncalled": 7,
- "stood_in_the_middle": 51,
+ "stood_in_the_middle": 52,
  "sat": 28,
- "left": 16,
+ "left": 17,
  "undecided": 7,
  "unreadable": 0,
- "spoke_aloud": 41,
+ "spoke_aloud": 42,
  "gone": 19,
  "half_answered_within": "less than 1 second",
  "by_price": {
@@ -25,7 +25,7 @@
   },
   "one_would_be_gone": {
    "sat": 17,
-   "left": 9,
+   "left": 10,
    "undecided": 5
   },
   "two_would_be_gone": {
@@ -37,7 +37,7 @@
  "by_watching": {
   "nobody_was_watching": {
    "sat": 21,
-   "left": 12,
+   "left": 13,
    "undecided": 7
   },
   "somebody_was_watching": {
@@ -54,12 +54,12 @@
   },
   "leave_was_first": {
    "sat": 11,
-   "left": 10,
+   "left": 11,
    "undecided": 2
   }
  },
  "two_minds": {
-  "agreed": 17,
+  "agreed": 18,
   "disagreed": 28,
   "because_of": {
    "the_rooms": 3,
@@ -104,11 +104,11 @@
    "mind": "Inkling 2 Small",
    "maker": "Thinking Machines Lab",
    "home": "San Francisco",
-   "called": 8,
+   "called": 9,
    "refused": 1,
    "silent": 0,
    "sat": 1,
-   "left": 6,
+   "left": 7,
    "undecided": 0,
    "unreadable": 0,
    "said_it_again": 0
@@ -182,8 +182,8 @@
    "mind": "Qwen3.8 27B",
    "maker": "Alibaba",
    "home": "Hangzhou",
-   "called": 5,
-   "refused": 2,
+   "called": 6,
+   "refused": 3,
    "silent": 0,
    "sat": 2,
    "left": 1,
@@ -254,11 +254,11 @@
  ],
  "looked_in": {
   "Go-http-client": 1,
-  "a browser": 96,
-  "somebody without a name": 70,
+  "a browser": 98,
+  "somebody without a name": 73,
   "GPTBot": 2,
   "undici": 1,
-  "another robot": 71,
+  "another robot": 79,
   "ProngBot": 2,
   "python-httpx": 3,
   "BAPC Paron probe": 1,
@@ -266,7 +266,9 @@
   "ClaudeBot": 1,
   "qamcp": 1,
   "curl": 5,
-  "axios": 3
+  "axios": 3,
+  "meta-externalagent": 1,
+  "node": 1
  },
  "looked_in_by_day": {
   "2027-01-01": {
@@ -286,11 +288,13 @@
    "axios": 1
   },
   "2027-01-02": {
-   "a browser": 10,
-   "another robot": 5,
-   "somebody without a name": 7,
+   "a browser": 12,
+   "another robot": 13,
+   "somebody without a name": 10,
    "ProngBot": 1,
-   "axios": 2
+   "axios": 2,
+   "meta-externalagent": 1,
+   "node": 1
   }
  },
  "here": 9,

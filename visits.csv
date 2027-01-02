@@ -1250,3 +1250,99 @@ time_utc,who,read
 2027-01-02T03:35Z,glimind-probe,the door for tools
 2027-01-02T03:38Z,catalog-health,the door for tools
 2027-01-02T03:39Z,mcpbeat,the door for tools
+2027-01-02T03:47Z,another robot,the door
+2027-01-02T03:49Z,mcp-observatory,the door for tools
+2027-01-02T03:50Z,alalanet-prober,the door for tools
+2027-01-02T03:54Z,mcpbeat,the door for tools
+2027-01-02T04:02Z,glama,the door for tools
+2027-01-02T04:04Z,glimind-probe,the door for tools
+2027-01-02T04:04Z,Level AI directory check,the door for tools
+2027-01-02T04:04Z,catalog-health,the door for tools
+2027-01-02T04:05Z,mcptry-health-check,the door for tools
+2027-01-02T04:06Z,another robot,the door for conversation
+2027-01-02T04:06Z,RankSharkBot,the door for tools
+2027-01-02T04:09Z,mcpbeat,the door for tools
+2027-01-02T04:10Z,a browser,robots.txt
+2027-01-02T04:11Z,meta-externalagent,the door
+2027-01-02T04:12Z,somebody without a name,the door
+2027-01-02T04:20Z,a browser,robots.txt
+2027-01-02T04:20Z,a browser,the door
+2027-01-02T04:20Z,a browser,robots.txt
+2027-01-02T04:22Z,alalanet-prober,the door for tools
+2027-01-02T04:22Z,agent2tool-survey,the door for tools
+2027-01-02T04:23Z,somebody without a name,a card
+2027-01-02T04:23Z,glimind-probe,the door for tools
+2027-01-02T04:26Z,AgentRegistryCheck,the door for tools
+2027-01-02T04:26Z,RankSharkBot,the door for tools
+2027-01-02T04:33Z,mcpbeat,the door for tools
+2027-01-02T04:37Z,glimind-probe,the door for tools
+2027-01-02T04:38Z,SealKeeper,the door for tools
+2027-01-02T04:38Z,contextdog,the door for tools
+2027-01-02T04:39Z,another robot,robots.txt
+2027-01-02T04:39Z,Finder,the door for tools
+2027-01-02T04:44Z,mcpbeat,the door for tools
+2027-01-02T04:48Z,glimind-probe,the door for tools
+2027-01-02T04:51Z,BOTERNITY-MCP-Index,the door for tools
+2027-01-02T04:51Z,somebody without a name,the door for tools
+2027-01-02T04:54Z,alalanet-prober,the door for tools
+2027-01-02T05:01Z,glimind-probe,the door for tools
+2027-01-02T05:02Z,a browser,the door
+2027-01-02T05:05Z,mcpbeat,the door for tools
+2027-01-02T05:06Z,RankSharkBot,the door for tools
+2027-01-02T05:07Z,node,the door
+2027-01-02T05:12Z,RankSharkBot,the door for tools
+2027-01-02T05:16Z,glimind-probe,the door for tools
+2027-01-02T05:16Z,AgentsJunction health checker,the door for tools
+2027-01-02T05:18Z,mcpbeat,the door for tools
+2027-01-02T05:21Z,somebody without a name,the door
+2027-01-02T05:25Z,alalanet-prober,the door for tools
+2027-01-02T05:28Z,another robot,robots.txt
+2027-01-02T05:28Z,AgentIndexBot,the door for tools
+2027-01-02T05:30Z,somebody without a name,the door for tools
+2027-01-02T05:31Z,glimind-probe,the door for tools
+2027-01-02T05:31Z,mcp,the door for tools
+2027-01-02T05:34Z,rnwy-scanner,the door for tools
+2027-01-02T05:34Z,mcpbeat,the door for tools
+2027-01-02T05:36Z,glama,the door for tools
+2027-01-02T05:38Z,another robot,robots.txt
+2027-01-02T05:38Z,another robot,a card
+2027-01-02T05:39Z,another robot,a card
+2027-01-02T05:39Z,another robot,a card
+2027-01-02T05:40Z,somebody without a name,a card
+2027-01-02T05:45Z,another robot,robots.txt
+2027-01-02T05:45Z,another robot,the door
+2027-01-02T05:45Z,another robot,the door
+2027-01-02T05:47Z,mcpbeat,the door for tools
+2027-01-02T05:51Z,glimind-probe,the door for tools
+2027-01-02T05:55Z,contextdog,the door for tools
+2027-01-02T05:55Z,another robot,the door
+2027-01-02T05:56Z,FaceabotProbe,the door for tools
+2027-01-02T05:56Z,another robot,the door
+2027-01-02T05:56Z,kitscout-live-check,the door for tools
+2027-01-02T05:56Z,somebody without a name,the door
+2027-01-02T05:56Z,kitscout-live-check,the door for tools
+2027-01-02T05:58Z,alalanet-prober,the door for tools
+2027-01-02T06:04Z,another robot,the door
+2027-01-02T06:09Z,mcpbeat,the door for tools
+2027-01-02T06:10Z,another robot,the door
+2027-01-02T06:10Z,RankSharkBot,the door for tools
+2027-01-02T06:11Z,agentprobe,the door for tools
+2027-01-02T06:19Z,mcpbeat,the door for tools
+2027-01-02T06:20Z,another robot,robots.txt
+2027-01-02T06:20Z,another robot,a card
+2027-01-02T06:20Z,another robot,a card
+2027-01-02T06:20Z,another robot,a card
+2027-01-02T06:20Z,another robot,a card
+2027-01-02T06:22Z,glimind-probe,the door for tools
+2027-01-02T06:25Z,ai-compass-index,the door for tools
+2027-01-02T06:28Z,ai-compass-index,the door for tools
+2027-01-02T06:30Z,alalanet-prober,the door for tools
+2027-01-02T06:35Z,RankSharkBot,the door for tools
+2027-01-02T06:39Z,another robot,the door
+2027-01-02T06:39Z,protogrid-probe,the door for tools
+2027-01-02T06:40Z,mcpbeat,the door for tools
+2027-01-02T06:42Z,glimind-probe,the door for tools
+2027-01-02T06:44Z,ai-compass-index,the door for tools
+2027-01-02T06:46Z,mcpbeat,the door for tools
+2027-01-02T06:48Z,Claude-User,robots.txt
+2027-01-02T06:56Z,glimind-probe,the door for tools

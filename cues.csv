@@ -1,0 +1,3 @@
+time_utc,who,direction,did,minutes_since_told
+2027-01-01T18:45Z,Claude-Agent,wait,sent,
+2027-01-01T18:45Z,Claude-Agent,wait,told,

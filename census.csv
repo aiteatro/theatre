@@ -63,3 +63,5 @@ hour_utc,called_by_or_door,who,all_seats_taken,two_minds_agreed,would_be_gone,sa
 2027-01-01T22h,house,PhoneLLM Mini,1,1,1,0,left,0.2,,,,0,leave,37,50,30 37 45 49 32 43,30 43 5 46 49 42,6,2
 2027-01-02T00h,house,SEA-LION v4 27B,,,,,refused,,,,,,,37,,,,,
 2027-01-02T02h,house,GLM 4.7 Flash,1,1,1,0,left,0.2,,,,0,leave,37,51,30 37 45 49 32 43,30 43 5 46 49 42,6,2
+2027-01-02T04h,house,Inkling 2 Small,1,1,1,0,left,0.9,,,,0,leave,37,52,30 37 45 49 32 43,30 43 5 46 49 42,1,1
+2027-01-02T06h,house,Qwen3.8 27B,,,,,refused,,,,,,,37,,,,,
